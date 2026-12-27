@@ -1,5 +1,4 @@
 import {useEffect,useRef,useState} from 'react';
-import type {Fx} from '../game/content';
 import {sfx} from '../audio/sfx';
 import {magic} from './magic';
 import {PaintedUnicorn} from './PaintedUnicorn';
@@ -10,8 +9,6 @@ export type HeroPlace='home'|'run'|'fly'|'game'|'offstage'|'finale';
 export const hero={
  body:null as HTMLElement|null,
  cheer:(_loud?:boolean)=>{},
- /** Berry magic: changes the whole storybook page for a few seconds. */
- enchant(fx:Fx|null){plate.enchant(fx);},
  center(){const p=plate.head();if(p)return {...p,size:innerHeight*.4};const r=hero.body?.getBoundingClientRect();return r?{x:r.left+r.width*.58,y:r.top+r.height*.5,size:r.height}:{x:innerWidth/4,y:innerHeight*.4,size:200};},
  horn(){const p=plate.horn();if(p)return p;const r=hero.body?.getBoundingClientRect();return r&&r.right>0?{x:r.left+r.width*.91,y:r.top+r.height*.23}:{x:innerWidth/2,y:innerHeight*.3};},
  /** Height in vh above her usual path, written every frame by the run. */

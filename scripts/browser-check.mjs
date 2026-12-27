@@ -7,7 +7,8 @@ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--aut
 async function party(settings,size=[1280,800]){
  const context=await browser.newContext({viewport:{width:size[0],height:size[1]},serviceWorkers:'block'});const p=await context.newPage();p.setDefaultTimeout(35000);const errors=[];
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>m.type()==='error'&&errors.push(m.text()));p.on('response',r=>r.status()>=400&&errors.push(`${r.status()} ${r.url()}`));
- await p.addInitScript(v=>{if(!localStorage.getItem('einhorn-party:settings:v3'))localStorage.setItem('einhorn-party:settings:v3',v);},JSON.stringify({people,name:'Mia',birthdayId:'a',muted:true,reduced:false,short:true,...settings}));
+ await p.addInitScript(()=>{window.__music=[];const S=AudioBufferSourceNode.prototype,start=S.start,stop=S.stop;S.start=function(...a){if(this.loop)window.__music.push('on');return start.apply(this,a);};S.stop=function(...a){if(this.loop)window.__music.push('off');return stop.apply(this,a);};});
+ await p.addInitScript(v=>{if(!localStorage.getItem('einhorn-party:settings:v3'))localStorage.setItem('einhorn-party:settings:v3',v);},JSON.stringify({people,name:'Mia',birthdayId:'a',muted:false,volume:.01,reduced:false,short:true,...settings}));
  await p.goto(url);await p.evaluate(()=>document.fonts.ready);
  const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('einhorn-party:session:v4')));
  /** A real tap: the button has to be on screen and nothing may lie on top of it. */
@@ -23,34 +24,57 @@ async function party(settings,size=[1280,800]){
  const until=async(screen)=>{for(let i=0;i<220;i++){if((await state()).screen===screen)return;await p.waitForTimeout(100);}assert.fail(`never reached ${screen}, still at ${(await state()).screen}`);};
  return {p,errors,state,stars,tap,until,shot:n=>p.screenshot({path:`${out}/${n}.png`}),close:async()=>{assert.deepEqual(errors,[]);await context.close();}};
 }
+const go=(g,name)=>g.tap(g.p.locator(`.go-${name}`));
+const figure=g=>g.p.locator('.dancer').first().evaluate(e=>e.innerHTML);
 const play={
- /** Round 1 is guessed from the sound (3 stars), round 2 from the riddle (2), round 3 by the shadow in the dark (1). */
- async sound(g,shot){for(let i=0;i<3;i++){
-  await g.tap('听魔法怪声');
-  if(i)await g.tap('给我一个谜语');
-  if(i===2){await g.tap('用光找一找');await g.p.mouse.move(200,300);await shot('dark');const wrong=g.p.locator('.shadow[data-answer=false]').first();await g.tap(wrong);await g.p.locator('.shadow.gone').waitFor();assert.equal((await g.state()).revealed,false);await g.tap(g.p.locator('.shadow[data-answer=true]'));}
-  else await g.tap(/猜对啦/);
-  const before=await g.stars('b');await g.tap(/^Leo/);assert.equal(await g.stars('b'),before+3-i,`round ${i+1} is worth ${3-i}`);await g.p.waitForTimeout(500);if(!i)await shot('stars');
-  await g.tap(/我们来变身/);if(i===1){await g.p.waitForTimeout(900);await shot('act');}await g.tap(/下一个秘密|继续飞/);}},
- async hunt(g,shot){for(let i=0;i<7;i++){await g.tap(/^找到/);if(i===3){await g.p.waitForTimeout(1000);await shot('act');await g.tap('大家都有！');}await g.tap(/下一个颜色|飞过彩虹/);}},
- async craft(g){await g.tap(/都准备好啦/);await g.tap('💎');await g.tap('🌸');await g.tap(/戴上/);await g.tap('大家都有！');await g.tap(/继续飞/);},
- async snack(g,shot){await g.tap('小雏菊');await g.p.locator('.plate[data-fx=big]').waitFor();await g.p.waitForTimeout(700);await shot('big');await g.tap('草莓花');await g.p.locator('.plate[data-fx=float]').waitFor();await g.p.waitForTimeout(2200);await shot('float');await g.tap(/轮到我们/);await g.tap('大家都有！');await g.tap(/吃饱啦/);},
- async cake(g,shot){await g.tap('草莓');await g.tap(g.p.locator('.tray-item').nth(3));await g.p.waitForTimeout(700);await shot('rain');await g.tap(/蛋糕完成/);},
- async wheel(g){await g.tap(/转起来/);await g.tap(/继续飞/);},
- async ride(g,shot){await shot('choose');await g.tap(/太空/);await g.p.waitForTimeout(3000);await shot('1');await g.p.waitForTimeout(6500);await shot('2');await g.p.mouse.click(300,300);await g.p.locator('.meet-party').waitFor({timeout:50000});await g.p.waitForTimeout(700);await shot('3');await g.p.getByText('你在太空还遇见了谁？').waitFor({timeout:15000});await g.tap('大家都有！');await g.tap(/继续飞/);},
- async leaders(g,shot){await shot('demo');await g.tap(/开始跳/);for(let i=0;i<8&&(await g.state()).phase==='dance';i++){await g.p.waitForTimeout(700);if(i===0||i===2)await shot(`spell${i}`);const zap=g.p.getByRole('button',{name:/，变！/});if(await zap.count())await zap.first().click({timeout:3000}).catch(()=>{});}await g.p.getByText('太棒啦！跳得真好看！').waitFor();await g.tap('大家都有！');await g.tap(/继续飞/);},
- async dance(g,shot){await g.tap(/开始跳/);await g.p.waitForTimeout(2500);await shot('dance');await g.p.getByText('太棒啦！跳得真好看！').waitFor({timeout:65000});await g.tap('大家都有！');await g.tap(/继续飞/);},
+ async sound(g,shot){const total=g.short?3:5;for(let i=0;i<total;i++){
+  await g.p.locator('.hollow.playing').waitFor();if(!i)await shot('cards'); // it starts by itself
+  assert.equal(await g.p.locator('.pic-card').count(),i?4:3);
+  if(i===1){await g.tap(g.p.locator('.pic-card[data-answer=false]').first());await g.p.locator('.pic-card.gone').waitFor();assert.equal((await g.state()).revealed,false);}
+  await g.p.waitForTimeout(500);await g.tap(g.p.locator('.pic-card[data-answer=true]'));
+  const before=await g.stars('b');await g.tap(/^Leo/);assert.equal(await g.stars('b'),before+(i===1?2:3),'a wrong card costs one star');await g.p.waitForTimeout(500);if(!i)await shot('right');
+  await go(g,'next');}},
+ async hunt(g,shot){for(let i=0;i<7;i++){await g.p.locator('.orb:not(.found)').waitFor();await g.tap(i%2?g.p.locator('.orb'):/^找到/);await g.p.locator('.orb.found').waitFor();if(i===3){await g.p.waitForTimeout(700);await shot('found');}}await g.tap('大家都有！');await go(g,'next');},
+ async craft(g){await go(g,'play');await g.tap('💎');await g.tap('🌸');await go(g,'check');await g.tap('大家都有！');await go(g,'next');},
+ /** Every child picks, feeds and dresses a unicorn; it then appears everywhere under that child's name. */
+ async snack(g,shot){
+  await shot('picture');await go(g,'play');const kids=await g.p.locator('.queue button').count();
+  for(let i=0;i<kids;i++){
+   await g.p.locator('.stable').waitFor();await g.p.waitForTimeout(700);assert.equal(await g.p.locator('.stable button').count(),kids+1-i,'nobody gets a unicorn twice');if(!i)await shot('choose');
+   await g.tap(g.p.locator('.stable button').nth(i%2));await g.p.locator('.charms.asleep').waitFor();
+   await g.tap(g.p.locator('.fruit').nth(4-i%5));await g.p.locator('.charms:not(.asleep)').waitFor();await g.tap(g.p.locator('.charms .tray-item').nth(i%4));await g.p.waitForTimeout(500);if(!i)await shot('dressed');
+   await go(g,'check');await g.p.locator('.name-ribbon').waitFor();if(!i){await g.p.waitForTimeout(700);await shot('named');}
+  }
+  await g.p.locator('.herd').waitFor();assert.equal(await g.p.locator('.herd figure').count(),kids);assert.equal(Object.keys((await g.state()).herd).length,kids);
+  await g.tap('大家都有！');assert.equal(await g.p.locator('.giver .avatar-pet').count(),kids,'each child is now shown with their own unicorn');await g.p.waitForTimeout(900);await shot('herd');await go(g,'next');},
+ async cake(g,shot){await g.tap('草莓');await g.tap(g.p.locator('.tray-item').nth(3));await g.p.waitForTimeout(700);await shot('rain');await go(g,'next');},
+ async wheel(g){await go(g,'again');await go(g,'next');},
+ async ride(g,shot){await shot('choose');await g.tap(/太空/);await g.p.waitForTimeout(3000);assert.equal(await g.p.locator('.figures .dancer').count(),3);await g.p.waitForTimeout(6000);await shot('up');await g.p.mouse.click(300,300);await g.p.locator('.meet-party').waitFor({timeout:50000});await g.p.waitForTimeout(700);await shot('party');await g.p.locator('.souvenir').waitFor({timeout:15000});const songs=await g.p.evaluate(()=>window.__music.filter(x=>x==='on').length);assert.ok(songs>=7,`the music changes with the story (${songs})`);await g.tap('大家都有！');await go(g,'next');},
+ /** The rule plays by itself before the start; in every stop both the music and all figures stand still. */
+ async leaders(g,shot){
+  await g.p.locator('.phase-demo.is-frozen').waitFor();await shot('demo');await go(g,'play');
+  for(let i=0;i<5;i++){
+   await g.p.locator('.phase-dance:not(.is-frozen)').waitFor();await g.p.waitForTimeout(700);const a=await figure(g);await g.p.waitForTimeout(400);assert.notEqual(await figure(g),a,'the figures dance');if(!i)await shot('dance');
+   await g.p.locator('.phase-dance.is-frozen').waitFor();await g.p.waitForTimeout(600);const still=await figure(g);assert.equal(await g.p.evaluate(()=>window.__music.at(-1)),'off','music stops');await g.p.waitForTimeout(500);assert.equal(await figure(g),still,'frozen means frozen');if(!i)await shot('frozen');}
+  await g.p.locator('.phase-bloom').waitFor();await g.tap('大家都有！');await go(g,'next');},
+ async partners(g,shot){await g.p.waitForTimeout(1200);await shot('demo');await go(g,'play');await g.p.waitForTimeout(2500);assert.equal(await g.p.locator('.pair').count(),3);assert.equal(await g.p.locator('.leads.mirrored').count(),0);await shot('dance');await g.p.locator('.leads.mirrored').first().waitFor();await g.p.locator('.phase-bloom').waitFor();await g.tap('大家都有！');await go(g,'next');},
 };
+/** One flight: nothing is caught without a jump, a child who taps now and then catches plenty, and the big number shows it. */
+async function fly(g,wide){
+ await g.until('run');const before=(await g.state()).sparkles;await g.p.waitForTimeout(600);assert.equal((await g.state()).sparkles,before,'nothing is caught without a jump');
+ for(let i=0;i<(g.short?11:18);i++){if((await g.state()).screen!=='run'||await g.p.locator('.arrive-card').count())break;await g.p.mouse.click(wide*.75,300);await g.p.waitForTimeout(620);}
+ const now=await g.state(),got=now.sparkles-before;assert.ok(got>=3,`caught only ${got} on the way to stop ${now.runTo+1}`);
+ assert.equal(Number(await g.p.locator('.star-bank b').textContent()),now.sparkles+Object.values(now.participation).flat().length,'the big number counts them');
+}
 /** From the start button through the given stops to the castle, tapping stars on the way. */
-async function journey(program,size){
- const g=await party({program},size);const tag=`${program.join('-')}-${size?.[0]??1280}`;
+async function journey(program,size,settings={}){
+ const g=await party({program,...settings},size);g.short=settings.short!==false;const wide=size?.[0]??1280;const tag=`${program.join('-')}-${size?.[0]??1280}`;
  await g.tap(/出发/);
  for(const id of program){
-  await g.until('run');const caught=(await g.state()).sparkles;await g.p.waitForTimeout(600);assert.equal((await g.state()).sparkles,caught,'nothing is caught without a jump');
-  for(let i=0;i<9;i++){await g.p.mouse.click((size?.[0]??1280)*.75,(size?.[1]??800)*.25);await g.p.waitForTimeout(620);}
-  await g.tap(/开始玩/);await g.shot(`${tag}-${id}`);{const n=await g.stars('a');await g.tap(g.p.locator('.star-bank'));await g.tap(g.p.locator('.bank-panel li button').nth(1));assert.equal(await g.stars('a'),n+1,'the host gives a star at any time');await g.tap(/收回刚才/);assert.equal(await g.stars('a'),n,'and can take it back');await g.tap(g.p.locator('.star-bank'));await g.p.locator('.bank-panel').waitFor({state:'detached'});await g.tap(g.p.locator('.star-bank'));await g.p.mouse.click(3,(size?.[1]??800)-3);await g.p.locator('.bank-panel').waitFor({state:'detached'});}await (play[id]??play.dance)(g,n=>g.shot(`${tag}-${id}-${n}`));
+  await fly(g,wide);
+  await g.tap(/开始玩/);await g.shot(`${tag}-${id}`);{const n=await g.stars('a');await g.tap(g.p.locator('.star-bank'));await g.tap(g.p.locator('.bank-panel li button').nth(1));assert.equal(await g.stars('a'),n+1,'the host gives a star at any time');await g.tap(/收回刚才/);assert.equal(await g.stars('a'),n,'and can take it back');await g.tap(g.p.locator('.star-bank'));await g.p.locator('.bank-panel').waitFor({state:'detached'});await g.tap(g.p.locator('.star-bank'));await g.p.mouse.click(3,(size?.[1]??800)-3);await g.p.locator('.bank-panel').waitFor({state:'detached'});}await play[id](g,n=>g.shot(`${tag}-${id}-${n}`));
  }
- await g.until('finale');const s=await g.state();assert.deepEqual(s.completed,program);assert.ok(s.sparkles>=2*program.length,`stars caught: ${s.sparkles}`);
+ await fly(g,wide);await g.until('finale');const s=await g.state();assert.deepEqual(s.completed,program);
  return {...g,tag};
 }
 async function finale(g){
@@ -63,25 +87,24 @@ async function finale(g){
  await g.p.getByText('亲爱的Mia：').waitFor();await g.shot(`${g.tag}-letter`);await g.tap(/回到花园/);await g.until('home');
 }
 async function layouts(size){ // Main actions stay reachable on other screens, in both languages.
- const g=await party({zh:false,people},size);await g.shot(`home-de-${size[0]}`);
+ const g=await party({zh:false,people,program:['sound','craft']},size);await g.shot(`home-de-${size[0]}`);
  for(const [name,close] of [[/Gäste/],[/Stationen/],[/So geht/]]){await g.tap(name);await g.p.waitForTimeout(400);if(String(name).includes('Stat'))await g.shot(`stops-${size[0]}`);await g.tap('Schließen');}
  await g.tap(/Los geht/);await g.p.getByRole('button',{name:'Pause',exact:true}).waitFor();await g.tap('Pause');const a=await g.state();await g.p.waitForTimeout(700);assert.equal((await g.state()).sparkles,a.sparkles);await g.tap(/Kleine Pause/);
- await g.tap(/Los geht/);await g.until('sound');await g.p.waitForTimeout(500);await g.shot(`listen-de-${size[0]}`);await g.tap(/Erraten/);await g.tap(/Verwandelt euch/);await g.p.waitForTimeout(700);await g.shot(`act-de-${size[0]}`);await g.tap(/Nächstes Geheimnis/);await g.shot(`sound-de-${size[0]}`);
+ await g.tap(/Los geht/);await g.until('sound');await g.p.waitForTimeout(700);await g.shot(`listen-de-${size[0]}`);await g.tap(g.p.locator('.pic-card[data-answer=true]'));await g.p.waitForTimeout(700);await g.shot(`right-de-${size[0]}`);await go(g,'next');
  await g.p.reload();await g.tap(/Kleine Pause/);assert.equal((await g.state()).activityIndex,1,'progress survives a reload');
- await g.tap('Karte');await g.tap(/Kronenwerkstatt/);await g.until('craft');await g.p.waitForTimeout(700);await g.shot(`craft-de-${size[0]}`);await g.tap(/Wir haben alles/);
+ await g.tap('Karte');await g.tap(/Kronenwerkstatt/);await g.until('craft');await g.p.waitForTimeout(700);await g.shot(`craft-de-${size[0]}`);await go(g,'play');
  const wide=await g.p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.ok(wide<=0,`overflow ${wide}`);
 }
 const jobs={
- 'sound + hunt':async()=>{const g=await journey(['sound','hunt']);await finale(g);await g.close();},
- 'craft + snack + cake, phone':async()=>{const g=await journey(['craft','snack','cake'],[390,844]);await finale(g);await g.close();},
- 'magic flight':async()=>{const g=await journey(['ride']);await g.close();},
- 'magic flight, phone':async()=>{const g=await journey(['ride'],[390,844]);await g.close();},
- 'hunt + wizard dance, small phone':async()=>{const g=await journey(['hunt','leaders'],[360,640]);await g.close();},
- 'snack + cake, wide':async()=>{const g=await journey(['snack','cake'],[1440,810]);await g.close();},
- 'wheel':async()=>{const g=await journey(['wheel']);await g.close();},
- 'leader dance':async()=>{const g=await journey(['leaders']);await g.close();},
+ 'whole party':async()=>{const g=await journey(['sound','leaders','snack','partners','hunt','ride'],[1280,800],{short:false});await finale(g);await g.close();},
+ 'less motion':async()=>{const g=await journey(['sound','hunt'],[1024,768],{reduced:true});await g.close();},
+ 'feeding + cake, phone':async()=>{const g=await journey(['snack','craft','cake'],[390,844]);await finale(g);await g.close();},
+ 'feeding, landscape phone':async()=>{const g=await journey(['snack'],[844,390]);await g.close();},
+ 'sound + hunt, small phone':async()=>{const g=await journey(['sound','hunt'],[360,640]);await g.close();},
+ 'story flight, phone':async()=>{const g=await journey(['ride'],[390,844]);await g.close();},
+ 'freeze dance, small phone':async()=>{const g=await journey(['leaders'],[360,640]);await g.close();},
  'mirror dance, tablet':async()=>{const g=await journey(['partners'],[820,1180]);await g.close();},
- 'star dance':async()=>{const g=await journey(['birthday']);await g.close();},
+ 'wheel':async()=>{const g=await journey(['wheel']);await g.close();},
  ...Object.fromEntries([[1920,1080],[1024,768],[844,390],[360,640]].map(size=>[`layout ${size.join('×')}`,()=>layouts(size)])),
 };
 const only=process.argv[4]?.split(',');const names=Object.keys(jobs).filter(n=>!only||only.some(x=>n.includes(x)));let failed=0;

@@ -43,18 +43,19 @@ export function MapDialog({s,people,onGo,onCastle}:{s:Session;people:Person[];on
  const {l,t,zh}=useLang();
  return <div className="map"><div className="program-grid">{s.playlist.map((id,i)=>{const c=challengeInfo(id),done=s.completed.includes(id);return <button key={id} className={`program-card ${done?'on':''}`} onClick={()=>onGo(id)}><span className="thumb"><Landmark land={id}/></span><b>{t(c.name)}</b><small>{done?l('Geschafft! Noch mal?','完成啦！再玩一次？'):l(`Station ${i+1}`,`第${i+1}站`)}</small>{done&&<i>✓</i>}</button>;})}
   <button className="program-card castle" onClick={onCastle}><span className="thumb"><Landmark land="finale"/></span><b>{l('Geburtstagsschloss','生日城堡')}</b><small>{l('Direkt zur Feier','直接去庆祝')}</small></button></div>
-  {people.length>0&&<div className="chips stars">{people.filter(p=>p.kind==='child').map((p,i)=><span className="chip" key={p.id}><Avatar color={p.color}/>{personName(p,people,zh)} <Star/>{starCount(s,p.id)}</span>)}</div>}</div>;
+  {people.length>0&&<div className="chips stars">{people.filter(p=>p.kind==='child').map((p,i)=><span className="chip" key={p.id}><Avatar id={p.id} color={p.color}/>{personName(p,people,zh)} <Star/>{starCount(s,p.id)}</span>)}</div>}</div>;
 }
 
 export function QuickPicker({onStart}:{onStart:(mode:StartMode)=>void}){
  const {l,t}=useLang();
- return <div className="quick">{dances.map((d,i)=><button className="program-card" key={d.id} onClick={()=>onStart(i)}><span className="thumb"><Landmark land={challengeList.find(c=>c.danceIndex===i)!.id}/></span><b>{t(d.title)}</b></button>)}<button className="btn" onClick={()=>onStart('dance')}>{l('Alle drei Tänze','三支舞连着跳')}</button></div>;
+ return <div className="quick">{dances.map((d,i)=><button className="program-card" key={d.id} onClick={()=>onStart(i)}><span className="thumb"><Landmark land={challengeList.find(c=>c.danceIndex===i)!.id}/></span><b>{t(d.title)}</b></button>)}<button className="btn" onClick={()=>onStart('dance')}>{l('Beide Tänze','两支舞连着跳')}</button></div>;
 }
 
 export function HowTo(){
  const {l}=useLang();
- const steps=[['🌸',l('Das Einhorn fliegt von Spiel zu Spiel. Tippen lässt sie höher steigen und Blüten fangen.','独角兽从一个游戏飞到下一个。点屏幕，她就飞高，去接花瓣。')],['🍄',l('An jeder Station lest ihr den Satz vor. Jedes Alter hat seine eigene Aufgabe.','每到一站，大人读出屏幕上的一句话。每个年龄都有自己的任务。')],['⭐',l('Der Spielleiter vergibt die Sterne: für richtige Antworten und fürs Mittanzen. Oben rechts geht das jederzeit.','星星由主持人来发：答对的、一起跳舞的都能得到。点右上角的星星，随时都能发。')],['🏰',l('Am Schloss warten Lied, Kerzen, Glückwünsche und ein Brief.','到达城堡后，有生日歌、吹蜡烛、祝福和一封信。')]] as const;
- return <div className="how">{steps.map(([icon,text])=><p key={icon}><span><Spirit icon={icon}/></span>{text}</p>)}</div>;
+ const steps=[['🌸',l('Das Einhorn fliegt von Spiel zu Spiel. Tippen lässt sie höher steigen und Blüten fangen.','独角兽从一个游戏飞到下一个。点屏幕，她就飞高，去接花瓣。')],['🍄',l('Die Figuren machen alles vor: Sucht die Zahl 2, 4 oder 6 und macht es genauso.','屏幕上的小人会示范：找到自己的数字2、4或6，跟着做就行。')],['🍓',l('Jedes Kind füttert und schmückt sein eigenes Einhorn. Es begleitet das Kind bis zum Schluss.','每个孩子喂养、打扮一只自己的独角兽，它会一直陪到最后。')],['⭐',l('Der Spielleiter vergibt die Sterne: für richtige Antworten und fürs Mittanzen. Oben rechts geht das jederzeit.','星星由主持人来发：答对的、一起跳舞的都能得到。点右上角的星星，随时都能发。')],['🏰',l('Am Schloss warten Lied, Kerzen, Glückwünsche und ein Brief.','到达城堡后，有生日歌、吹蜡烛、祝福和一封信。')]] as const;
+ const food=l('Echte Beeren zum Spiel? Bitte Allergien prüfen und klein schneiden, keine ganzen Trauben oder Nüsse für die Kleinen.','想配真的水果？请先确认过敏，并切成小块；小宝宝不要吃整颗葡萄和坚果。');
+ return <div className="how">{steps.map(([icon,text])=><p key={icon}><span><Spirit icon={icon}/></span>{text}</p>)}<p className="fine">{food}</p></div>;
 }
 
 export function SettingsPanel({opts,setOpts,music,inGame,onGuests,onCastle,onHome}:{opts:Settings;setOpts:SetOpts;music:{testing:boolean;setTesting:(v:boolean)=>void;choose:(f:File|undefined)=>void;fileName:string};inGame:boolean;onGuests:()=>void;onCastle:()=>void;onHome:()=>void}){

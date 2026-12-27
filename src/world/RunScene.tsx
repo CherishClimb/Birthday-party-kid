@@ -4,24 +4,33 @@ import {useLang} from '../app/lang';
 import {sfx} from '../audio/sfx';
 import {camera} from './World';
 import {hero} from './Hero';
-import {landOf,type LandId} from './lands';
+import type {LandId} from './lands';
 import {magic} from './magic';
 import {Spirit} from './Spirit';
+import {Go,Tap} from '../app/parts';
+import {Star} from '../app/Icon';
 
 const CRUISE=.62,GRAVITY=150,JUMP=92,REST=30;
 interface Flyer{at:number;height:number;kind:'star'|'heart'|'gem';}
 const PETALS={star:'🌼',heart:'🌸',gem:'🍓'} as const;
+/** What she caught flies into the big number at the top, so everyone sees that it counts. */
+function pocket(el:HTMLElement,x:number,y:number){
+ const goal=document.querySelector('.star-bank')?.getBoundingClientRect(),pic=el.querySelector('img,svg');if(!goal||!pic)return;
+ const c=pic.cloneNode(true) as HTMLElement;c.setAttribute('class','caught');c.style.left=`${x}px`;c.style.top=`${y}px`;document.body.append(c);
+ const dx=goal.left+goal.width*.3-x,dy=goal.top+goal.height/2-y;
+ c.animate([{transform:'translate(-50%,-50%) scale(1.1)'},{transform:`translate(calc(-50% + ${dx*.35}px),calc(-50% + ${dy*.8}px)) scale(1.5) rotate(120deg)`,offset:.45},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.35) rotate(360deg)`}],{duration:620,easing:'ease-in-out'}).onfinish=()=>c.remove();
+}
 
 /** The gallop between two games. Nothing can go wrong here: every blossom is a bonus, every tap is a jump.
  * Blossoms hang above her path: one jump reaches the low ones, a second jump in the air the high ones,
  * and little ones may tap a blossom directly. */
-export function RunScene({destination,frozen,short,reduced,first,stopName,stopStory,onLand,onLandmark,onStar,onArrive,onSkip}:{
- destination:LandId;frozen:boolean;short:boolean;reduced:boolean;first:boolean;stopName:Bi;stopStory:Bi;
+export function RunScene({destination,frozen,short,reduced,stopName,onLand,onLandmark,onStar,onArrive,onSkip}:{
+ destination:LandId;frozen:boolean;short:boolean;reduced:boolean;stopName:Bi;
  onLand:(id:LandId)=>void;onLandmark:(state:'leaving'|'away'|'coming'|'here')=>void;onStar:()=>void;onArrive:()=>void;onSkip:()=>void;
 }){
- const {l,t}=useLang();
- const total=reduced?1.6:short?9:14;
- const flyers=useMemo<Flyer[]>(()=>reduced?[]:Array.from({length:short?7:12},(_,i)=>({at:1.05+i*.62,height:i<2?48:[56,48,70,52,64][i%5]!,kind:(['star','star','heart','star','gem'] as const)[i%5]!})),[short,reduced]);
+ const {l,t,other}=useLang();
+ const total=short?9:14;
+ const flyers=useMemo<Flyer[]>(()=>Array.from({length:short?7:12},(_,i)=>({at:1.05+i*.62,height:i<2?48:[56,48,70,52,64][i%5]!,kind:(['star','star','heart','star','gem'] as const)[i%5]!})),[short]);
  const [arrived,setArrived]=useState(false),[caught,setCaught]=useState(0);
  const els=useRef<(HTMLButtonElement|null)[]>([]);
  const run=useRef({time:0,dist:0,y:0,vy:0,air:0,got:new Set<number>(),land:false,coming:false,done:false,trail:0});
@@ -31,7 +40,7 @@ export function RunScene({destination,frozen,short,reduced,first,stopName,stopSt
   const r=run.current,el=els.current[i];if(!el||r.got.has(i)||latest.current.frozen)return;
   r.got.add(i);const b=el.getBoundingClientRect();
   magic.burst(b.left+b.width/2,b.top+b.height/2,16,flyers[i]!.kind==='heart'?'heart':'star');
-  sfx.star(r.got.size-1);el.classList.add('got');setCaught(r.got.size);latest.current.onStar();
+  pocket(el,b.left+b.width/2,b.top+b.height/2);sfx.star(r.got.size-1);el.classList.add('got');setCaught(r.got.size);latest.current.onStar();
  };
  useEffect(()=>{
   latest.current.onLandmark('leaving');
@@ -41,7 +50,7 @@ export function RunScene({destination,frozen,short,reduced,first,stopName,stopSt
    const r=run.current,L=latest.current;
    if(L.frozen){camera.target=0;raf=requestAnimationFrame(frame);return;}
    if(!r.done){
-    r.time+=dt;camera.target=r.time>total-1?0:CRUISE;r.dist+=reduced?0:camera.speed*dt;
+    r.time+=dt;camera.target=r.time>total-1?0:CRUISE;r.dist+=camera.speed*dt;
     if(!r.land&&r.time>total*.28){r.land=true;L.onLand(destination);L.onLandmark('away');}
     if(!r.coming&&r.time>total-1.9){r.coming=true;L.onLandmark('coming');}
     if(r.time>=total){
@@ -70,13 +79,13 @@ export function RunScene({destination,frozen,short,reduced,first,stopName,stopSt
  },[]);
  return <main className="run-scene" onPointerDown={jump}>
   <h1 className="sr-only">{l('Das Einhorn fliegt zum nächsten Abenteuer','独角兽飞向下一个冒险')}</h1>
-  <div className="flyers">{flyers.map((f,i)=><button type="button" tabIndex={-1} key={i} ref={el=>{els.current[i]=el;}} className="flyer" aria-label={l('Blüte fangen','接住花瓣')} onPointerDown={e=>{e.stopPropagation();collect(i);jump();}}><Spirit icon={PETALS[f.kind]}/></button>)}</div>
-  {!arrived&&<p className={`run-hint ${caught>2?'fade':''}`}>{first||caught<3?l('Tippen: springen und Blüten fangen! Noch mal tippen: höher!','点一点，跳起来接花！再点一下，跳得更高！'):l('Juhu!','好棒！')}</p>}
+  <div className="flyers">{flyers.map((f,i)=><button type="button" tabIndex={-1} key={i} ref={el=>{els.current[i]=el;}} className="flyer" aria-label={l('Blüte fangen','接住花瓣')} onPointerDown={e=>{e.stopPropagation();collect(i);jump();}}>{i%2?<Spirit icon={PETALS[f.kind]}/>:<Star/>}</button>)}</div>
+  {!arrived&&caught<2&&<div className="run-hint" aria-hidden="true"><Tap/></div>}
+  <p className="sr-only">{l('Tippen: springen und Sterne fangen. Noch mal tippen: höher!','点一点，跳起来接星星。再点一下，跳得更高！')}</p>
   {arrived&&<section className="arrive-card card" onPointerDown={e=>e.stopPropagation()}>
-   <span className="ribbon">{t(landOf(destination).name)}</span>
-   <h2>{t(stopName)}</h2><p>{t(stopStory)}</p>
-   <button type="button" className="btn big" autoFocus onClick={onArrive}>{l('Los geht’s!','开始玩！')}</button>
-   <button type="button" className="link" onClick={onSkip}>{l('Heute überspringen','今天先跳过这一关')}</button>
+   <h2>{t(stopName)}</h2><p>{other(stopName)}</p>
+   <Go label={l('Los geht’s!','开始玩！')} onClick={onArrive}/>
+   <button type="button" className="link" onClick={onSkip}>{l('Überspringen','跳过')}</button>
   </section>}
  </main>;
 }

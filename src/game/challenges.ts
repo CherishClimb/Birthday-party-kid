@@ -1,16 +1,15 @@
 import {enterActivity,type Session,type Challenge,type Activity,type Bi} from './session.ts';
 export interface ChallengeInfo{id:Challenge;activity:Activity;name:Bi;story:Bi;icon:string;danceIndex?:number;}
 export const challengeList:ChallengeInfo[]=[
- {id:'sound',activity:'sound',icon:'🍄',name:['Das Geheimnis im Baumstumpf','树洞的秘密'],story:['Ein verzaubertes Geräusch, ein Rätsel, drei Schatten. Wer löst es zuerst?','一个魔法怪声，一条谜语，三个影子。谁先猜出来？']},
- {id:'hunt',activity:'hunt',icon:'🌈',name:['Die Regenbogentiere','彩虹小动物'],story:['Findet eine Farbe, und ein Tier schlüpft heraus.','找到一种颜色，就跳出一只小动物！']},
- {id:'craft',activity:'craft',icon:'👑',name:['Die Kronenwerkstatt','魔法皇冠工坊'],story:['Bastelt eine Krone mit eurer eigenen Zauberkraft.','亲手做一顶有魔法的皇冠。']},
- {id:'leaders',activity:'dance',danceIndex:0,icon:'🪄',name:['Der Verwandlungstanz','魔法变身舞'],story:['Frosch, Roboter, Pudding: Was werdet ihr als Nächstes?','青蛙、机器人、果冻……下一个变什么？']},
- {id:'snack',activity:'snack',icon:'🍓',name:['Die Beerenwiese','魔法浆果草地'],story:['Jede Beere verzaubert die ganze Wiese. Und dann esst ihr!','每颗浆果都会施魔法。然后，大家一起吃！']},
- {id:'ride',activity:'ride',icon:'🚀',name:['Der Zauberflug','独角兽魔法飞行'],story:['Weltall, Meer oder Dinoland? Ihr entscheidet!','太空、海底、恐龙岛，你想去哪里？']},
- {id:'wheel',activity:'wheel',icon:'🎠',name:['Das große Zauberrad','魔法大转盘'],story:['Dreht und lasst euch überraschen.','转一转，看看有什么惊喜。']},
- {id:'cake',activity:'cake',icon:'🎂',name:['Der Zauberkuchen','会下雨的魔法蛋糕'],story:['Lasst Erdbeeren und Sterne vom Himmel regnen.','让草莓和星星从天上掉下来！']},
- {id:'partners',activity:'dance',danceIndex:1,icon:'🪞',name:['Der Zauberspiegel','魔镜搭档舞'],story:['Dein Partner ist dein Spiegel. Klein, riesig, verrückt!','搭档就是你的镜子：变小、变大、做鬼脸！']},
- {id:'birthday',activity:'dance',danceIndex:2,icon:'🌙',name:['Der Sternentanz','叫醒星星的生日舞'],story:['Weckt den Mond und pflückt Sterne für das Geburtstagskind.','叫醒月亮，为小寿星摘星星。']},
+ {id:'sound',activity:'sound',icon:'🍄',name:['Was hör ich da?','听听是什么'],story:['Hören, dann antippen.','听一听，点一点。']},
+ {id:'leaders',activity:'dance',danceIndex:0,icon:'❄️',name:['Der Stopptanz','冰冻舞'],story:['Musik an: tanzen! Musik aus: stopp!','音乐响就跳，音乐停就不动！']},
+ {id:'snack',activity:'snack',icon:'🍓',name:['Mein Einhorn','喂喂我的独角兽'],story:['Jedes Kind füttert sein eigenes Einhorn.','每个孩子喂一只自己的独角兽。']},
+ {id:'partners',activity:'dance',danceIndex:1,icon:'🪞',name:['Der Zauberspiegel','魔镜舞'],story:['Einer macht vor, der andere nach.','一个人做，另一个人学。']},
+ {id:'hunt',activity:'hunt',icon:'🌈',name:['Die Farbensuche','彩虹找颜色'],story:['Findet die Farbe im Zimmer.','在房间里找到这个颜色。']},
+ {id:'ride',activity:'ride',icon:'🚀',name:['Der Zauberflug','飞行故事舞'],story:['Eine Geschichte zum Mittanzen.','跟着故事一起跳。']},
+ {id:'craft',activity:'craft',icon:'👑',name:['Die Kronenwerkstatt','皇冠工坊'],story:['Bastelt eure Papierkrone.','一起做纸皇冠。']},
+ {id:'wheel',activity:'wheel',icon:'🎠',name:['Das Zauberrad','魔法大转盘'],story:['Drehen und überraschen lassen.','转一转，有惊喜。']},
+ {id:'cake',activity:'cake',icon:'🎂',name:['Der Zauberkuchen','魔法蛋糕'],story:['Erdbeeren und Sterne regnen lassen.','让草莓和星星掉下来。']},
 ];
 export const challengeInfo=(id:Challenge):ChallengeInfo=>{
  const info=challengeList.find(x=>x.id===id);

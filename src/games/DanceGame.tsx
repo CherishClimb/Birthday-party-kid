@@ -1,50 +1,54 @@
-import {useEffect,type CSSProperties} from 'react';
-import {activeCue,advance,cueIndex,cueRemaining,danceCues,dances,nextStep,type Bi,type Formation} from '../game/session';
-import {movementInfo,moveNames} from '../game/movements';
-import {GameShell,Roles,Say,StarGivers,recordKey,type GameProps} from '../app/parts';
-import {personName} from '../app/settings';
+import {useEffect,useState,type CSSProperties} from 'react';
+import {activeCue,advance,cueIndex,cueRemaining,danceCues,dances} from '../game/session';
+import type {Move} from '../game/movements';
+import {GameShell,Go,Shout,StarGivers,recordKey,type GameProps} from '../app/parts';
 import {useLang} from '../app/lang';
+import {BEAT,type Track} from '../audio/band';
 import {sfx} from '../audio/sfx';
-import {Avatar} from '../world/Unicorn';
-import {Dancer} from '../world/Dancer';
+import {Figures,Pairs} from '../world/Figures';
 import {Spirit} from '../world/Spirit';
 import {magic,rain} from '../world/magic';
 
-const FORMATIONS:Record<Formation,{name:Bi}>={spotlight:{name:['Einer zeigt vor','一个人做，大家看']},pairs:{name:['Zu zweit','两人一组']},line:{name:['Hintereinander','排成一队']},circle:{name:['Alle im Kreis','围成圆圈']}};
-export function DanceGame({s,setS,people,seated,reduced,frozen}:GameProps&{seated:boolean;reduced:boolean}){
- const {l,t,zh}=useLang();
+export type Mood={track:Track;level:number}|null;
+/** Before the music starts, the figures play the rule once in a loop, so nobody has to explain it. */
+const DEMO:readonly {move:Move;seconds:number}[]=[{move:'wings',seconds:3.4},{move:'wings',seconds:2.4},{move:'frog',seconds:3.4},{move:'frog',seconds:2.4}];
+const MIRROR_DEMO:readonly {move:Move;seconds:number}[]=[{move:'wings',seconds:3.6},{move:'giant',seconds:3.6}];
+
+/** Freeze dance (music off = nobody moves) and mirror dance (the glowing one leads, the other copies). */
+export function DanceGame({s,setS,people,seated,reduced,frozen,muted,onMood}:GameProps&{seated:boolean;reduced:boolean;muted:boolean;onMood:(m:Mood)=>void}){
+ const {l,t}=useLang();
  const dance=dances[s.order[s.index]??0]!,cues=danceCues(s),cue=activeCue(s),beat=cueIndex(s),left=cueRemaining(s);
- const dancing=s.phase==='dance',posing=s.phase==='settle',spells=dance.id==='leaders';
- const move=s.phase==='settle'||s.phase==='bloom'?dance.finish:cue.move,shown=movementInfo(move,4,seated).move;
- // The six-year-olds take turns with the wand.
- const wizards=people.filter(p=>p.kind==='child'&&p.age===6),wizard=wizards.length?wizards[Math.max(0,beat)%wizards.length]:people.find(p=>p.leader&&p.kind==='child');
- const freeze=dancing&&cue.move==='freeze';
+ const ice=dance.id==='leaders',demo=s.phase==='demo',dancing=s.phase==='dance',posing=s.phase==='settle';
+ const [scene,setScene]=useState(0),script=ice?DEMO:MIRROR_DEMO,shown=script[scene%script.length]!;
+ useEffect(()=>setScene(0),[s.index,s.phase]);
+ useEffect(()=>{if(!demo||frozen)return;const id=setTimeout(()=>setScene(n=>n+1),shown.seconds*1000);return()=>clearTimeout(id);},[demo,frozen,scene,s.index]);
+ const stopped=ice&&(demo?scene%2===1:dancing&&cue.move==='freeze');
+ // Frozen means frozen: everybody keeps the pose they were in when the music stopped.
+ const move:Move=demo?shown.move:posing||s.phase==='bloom'?dance.finish:cue.move==='freeze'?cues[beat-1]?.move??'star':cue.move;
+ const leftLeads=demo?scene%2===0:beat<cues.length/2,tempo=BEAT[ice?'freeze':'mirror'];
+ useEffect(()=>{onMood(demo?{track:ice?'freeze':'mirror',level:stopped?0:.6}:null);},[demo,stopped,ice]);
+ useEffect(()=>()=>onMood(null),[]);
  useEffect(()=>{
   if(frozen||!(dancing||posing))return;
   const id=window.setInterval(()=>setS(old=>old.screen==='play'&&!old.paused?(old.left<=1?advance(old):{...old,left:old.left-1}):old),1000);
   return()=>clearInterval(id);
  },[dancing,posing,frozen,s.index,setS]);
- useEffect(()=>{
-  if(!dancing)return;
-  if(spells||cue.icon==='💥')sfx.magic();else sfx.star(beat);
-  if(!freeze)magic.burst(innerWidth/2,innerHeight*.38,spells||cue.icon==='💥'?46:14,cue.move==='heart'||cue.move==='hug'?'heart':'star',1.5);
- },[beat,dancing]);
- useEffect(()=>{if(s.phase==='bloom'){sfx.cheer();magic.confetti(90);rain(dance.id==='birthday'?'⭐':'💖',14);}},[s.phase]);
+ useEffect(()=>{if(dancing&&!stopped)magic.burst(innerWidth/2,innerHeight*.38,ice?36:16,cue.move==='hug'?'heart':'star',1.5);},[beat,dancing]);
+ useEffect(()=>{if(s.phase==='bloom'){sfx.cheer();magic.confetti(90);rain('💖',14);}},[s.phase]);
  const go=()=>setS(advance);
- const teacher=(color?:number)=><Dancer move={shown} active={!posing} paused={frozen} reduced={reduced} seated={seated} color={color} label={color===undefined?l(`Das Sternenmädchen zeigt: ${moveNames[shown][0]}`,`星光女孩示范：${moveNames[shown][1]}`):undefined}/>;
- return <GameShell title={t(dance.title)} step={dancing?beat:undefined} steps={dancing?cues.length:undefined} className={`dance-game dance-${s.phase} ${freeze?'is-frozen':''}`}
-  say={s.phase==='demo'?<><Say text={dance.move}/><Roles roles={dance.roles} people={people}/></>:dancing?<Say text={cue.text}/>:posing?<Say text={['Große Schlusspose!','最后摆一个造型！']}/>
-   :<><Say text={['Bravo! Was für ein Tanz!','太棒啦！跳得真好看！']}/><StarGivers s={s} setS={setS} people={people} frozen={frozen} roundKey={recordKey(s,`dance-${dance.id}`)}/></>}
-  actions={s.phase==='demo'?<button type="button" className="btn big" onClick={go}>{l('Musik an, los!','音乐响起，开始跳！')}</button>
-   :s.phase==='bloom'?<><button type="button" className="btn soft" onClick={()=>setS(old=>({...old,phase:'demo',left:0}))}>{l('Noch mal','再跳一次')}</button><button type="button" className="btn big" onClick={go}>{s.index<s.order.length-1?l('Nächster Tanz','下一支舞'):s.adventure?l('Weiter fliegen','继续飞'):l('Fertig','完成')} →</button></>
-   :dancing&&spells?<button type="button" className="btn big zap" onClick={()=>setS(nextStep)}>{wizard&&<Avatar color={wizard.color} happy/>}{wizard?l(`${personName(wizard,people,false)} zaubert!`,`${personName(wizard,people,zh)}，变！`):l('Zaubern!','变！')}</button>:undefined}>
+ const icon=demo?(ice?(stopped?'❄️':'🎵'):'🪞'):dancing?cue.icon:null;
+ return <GameShell title={t(dance.title)} step={dancing?beat:undefined} steps={dancing?cues.length:undefined} className={`dance-game dance-${dance.id} phase-${s.phase} ${stopped?'is-frozen':''}`}
+  say={demo?<Shout text={ice?(stopped?['STOPP!','停！']:['Tanzen!','跳舞！']):['Mach’s nach!','跟我学！']}/>
+   :dancing?<Shout text={cue.text} muted={muted}/>
+   :posing?<Shout text={ice?['Ta-daa!','哒哒！']:['Umarmen!','抱一抱！']}/>
+   :<StarGivers s={s} setS={setS} people={people} frozen={frozen} roundKey={recordKey(s,`dance-${dance.id}`)}/>}
+  actions={demo?<Go label={l('Musik an, los!','音乐响起，开始跳！')} onClick={go}/>
+   :s.phase==='bloom'?<><Go soft icon="again" label={l('Noch mal','再跳一次')} onClick={()=>setS(old=>({...old,phase:'demo',left:0}))}/><Go icon="next" label={l('Weiter','继续')} onClick={go}/></>:undefined}>
   <div className="disco" aria-hidden="true"><i/><i/><i/></div>
-  <div className="dancers">
-   {dance.id==='partners'&&<div className="dancer-slot mirror">{teacher(1)}</div>}
-   <div className="dancer-slot">{teacher()}</div>
-   {dance.id==='birthday'&&<><div className="dancer-slot back left">{teacher(2)}</div><div className="dancer-slot back right">{teacher(3)}</div></>}
-  </div>
-  {dancing&&cue.icon&&<span className="spell" key={beat} aria-hidden="true"><Spirit icon={cue.icon}/></span>}
-  {dancing&&<div className="cue-info"><div className="count" style={{'--p':left/cue.duration} as CSSProperties} aria-hidden="true"><b>{left}</b></div>{cue.formation&&<span className="chip">{t(FORMATIONS[cue.formation].name)}</span>}</div>}
+  {ice?<Figures move={move} tempo={tempo} paused={frozen||stopped} still={stopped} reduced={reduced} seated={seated}/>
+   :<Pairs move={move} tempo={tempo} paused={frozen} reduced={reduced} seated={seated} left={leftLeads}/>}
+  {stopped&&<div className="ice" aria-hidden="true"/>}
+  {icon&&<span className="spell" key={`${s.phase}-${demo?scene:beat}`} aria-hidden="true"><Spirit icon={icon}/></span>}
+  {stopped&&dancing&&<div className="cue-info"><div className="count" style={{'--p':left/cue.duration} as CSSProperties} aria-hidden="true"><b>{left}</b></div></div>}
  </GameShell>;
 }

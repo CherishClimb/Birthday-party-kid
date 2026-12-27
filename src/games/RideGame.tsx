@@ -1,32 +1,36 @@
 import {useEffect,useRef,useState} from 'react';
 import {completeActivity} from '../game/session';
-import {RIDE_ROLES,destinations,type Pose} from '../game/content';
-import {GameShell,Roles,Say,StarGivers,recordKey,type GameProps} from '../app/parts';
+import {destinations,type Pose} from '../game/content';
+import {GameShell,Go,Shout,StarGivers,Tap,recordKey,type GameProps} from '../app/parts';
 import {useLang} from '../app/lang';
+import {BEAT,type Track} from '../audio/band';
 import {sfx} from '../audio/sfx';
 import {camera} from '../world/World';
 import {hero} from '../world/Hero';
+import {Figures} from '../world/Figures';
 import type {LandId} from '../world/lands';
 import {Spirit} from '../world/Spirit';
 import {magic,rain} from '../world/magic';
+import type {Mood} from './DanceGame';
 
 /** How she moves in each scene: height in vh, tilt in degrees, speed of the world, and how much she sways. */
-const FLIGHT:Record<Pose,{y:number;tilt:number;speed:number;sway:number}>={gallop:{y:0,tilt:0,speed:.7,sway:0},up:{y:15,tilt:-9,speed:.9,sway:3},dodge:{y:7,tilt:0,speed:.75,sway:9},drift:{y:10,tilt:0,speed:.22,sway:4},sneak:{y:-2,tilt:4,speed:.12,sway:1},still:{y:6,tilt:0,speed:0,sway:0},party:{y:4,tilt:0,speed:.35,sway:6}};
+const FLIGHT:Record<Pose,{y:number;tilt:number;speed:number;sway:number}>={gallop:{y:0,tilt:0,speed:.7,sway:0},up:{y:6,tilt:-9,speed:.9,sway:3},dodge:{y:3,tilt:0,speed:.75,sway:6},drift:{y:4,tilt:0,speed:.22,sway:3},sneak:{y:-2,tilt:4,speed:.12,sway:1},still:{y:2,tilt:0,speed:0,sway:0},party:{y:2,tilt:0,speed:.35,sway:5}};
 
-/** Everyone climbs on: the pilot picks a world, then body and imagination do the flying. */
-export function RideGame({s,setS,people,frozen,reduced,onLand,onLandmark,onFlying}:GameProps&{reduced:boolean;onLand:(id:LandId)=>void;onLandmark:(state:'leaving'|'coming'|'here')=>void;onFlying:(on:boolean)=>void}){
+/** A story to dance: the unicorn flies through it, the music changes with every scene, the figures show what to do. */
+export function RideGame({s,setS,people,frozen,reduced,seated,muted,onLand,onLandmark,onFlying,onMood}:GameProps&{reduced:boolean;seated:boolean;muted:boolean;onLand:(id:LandId)=>void;onLandmark:(state:'leaving'|'coming'|'here')=>void;onFlying:(on:boolean)=>void;onMood:(m:Mood)=>void}){
  const {l,t}=useLang();
  const [where,setWhere]=useState<number|null>(null),[beat,setBeat]=useState(0),[left,setLeft]=useState(0),[seen,setSeen]=useState<number[]>([]);
  const trip=where===null?null:destinations[where]!,scene=trip?.scenes[beat]??null,landed=!!trip&&!scene;
+ const track:Track|null=scene?`story-${scene.pose}`:null;
  const live=useRef({pose:'gallop' as Pose,on:false,frozen,loops:0});live.current={...live.current,pose:scene?.pose??'gallop',on:!!scene,frozen};
  const fly=(i:number)=>{setWhere(i);setBeat(0);setLeft(destinations[i]!.scenes[0]!.seconds);onLand(destinations[i]!.id);onLandmark('leaving');onFlying(true);sfx.arrive();};
+ useEffect(()=>{onMood(track?{track,level:1}:null);},[track]);
  useEffect(()=>{
   if(!scene||frozen)return;
   const id=window.setTimeout(()=>{
    if(left>1){setLeft(left-1);return;}
    const next=trip!.scenes[beat+1];setBeat(beat+1);setLeft(next?.seconds??0);
-   if(!next)return;
-   if(next.pose==='party'){rain(next.icon,16);magic.confetti(110);hero.cheer();}else sfx.magic();
+   if(next?.pose==='party'){rain(next.icon,16);magic.confetti(110);hero.cheer();}
   },1000);
   return()=>clearTimeout(id);
  },[left,beat,frozen,where]);
@@ -45,19 +49,19 @@ export function RideGame({s,setS,people,frozen,reduced,onLand,onLandmark,onFlyin
    raf=requestAnimationFrame(frame);
   };
   raf=requestAnimationFrame(frame);
-  return()=>{cancelAnimationFrame(raf);camera.target=0;hero.lift(0);onFlying(false);};
+  return()=>{cancelAnimationFrame(raf);camera.target=0;hero.lift(0);onFlying(false);onMood(null);};
  },[]);
  const loop=()=>{live.current.loops++;sfx.jump();const c=hero.center();magic.burst(c.x,c.y,18);};
- if(!trip)return <GameShell title={l('Wohin fliegen wir?','我们飞去哪里？')} className="ride-game"
-  say={<><Say text={['Alle aufsteigen! Der Pilot wählt das Ziel.','大家骑上独角兽！机长来选目的地。']}/><Roles roles={RIDE_ROLES} people={people}/></>}>
-  <div className="worlds">{destinations.map((d,i)=><button type="button" key={d.id} className={`world-pick pick-${d.id}`} onClick={()=>fly(i)}><span aria-hidden="true"><Spirit icon={d.icon}/></span><b>{t(d.name)}</b>{seen.includes(i)&&<i>✓</i>}</button>)}</div>
+ if(!trip)return <GameShell title={l('Der Zauberflug','飞行故事舞')} className="ride-game" say={<Shout text={['Wohin?','飞去哪儿？']} muted={muted}/>}>
+  <div className="worlds">{destinations.map((d,i)=><button type="button" key={d.id} className={`world-pick pick-${d.id}`} onClick={()=>fly(i)}><span aria-hidden="true"><Spirit icon={d.icon}/></span><b>{t(d.name)}</b>{seen.includes(i)&&<i>✓</i>}</button>)}{!seen.length&&<Tap/>}</div>
  </GameShell>;
- if(scene)return <><button type="button" className="sky-tap" aria-label={l('Eine Schleife fliegen','绕个圈飞一飞')} onClick={loop}/><GameShell title={t(trip.name)} step={beat} steps={trip.scenes.length} className="ride-game flying" say={<Say text={scene.text}/>}>
+ if(scene)return <><button type="button" className="sky-tap" aria-label={l('Eine Schleife fliegen','绕个圈飞一飞')} onClick={loop}/><GameShell title={t(trip.name)} step={beat} steps={trip.scenes.length} className={`ride-game flying ${scene.pose==='still'?'is-frozen':''}`}
+  say={<><Shout text={scene.text} muted={muted}/><Figures move={scene.move} tempo={BEAT[track!]} paused={frozen||scene.pose==='still'} still={scene.pose==='still'} reduced={reduced} seated={seated}/></>}>
   <span className={`meet meet-${scene.pose}`} key={`${where}-${beat}`} aria-hidden="true"><Spirit icon={scene.icon}/></span>
  </GameShell></>;
  return <GameShell title={l('Gelandet!','平安降落！')} className="ride-game"
-  say={<><Say text={trip.question} small={['Erfindet eine kleine Geschichte dazu.','一起编一个小故事吧。']}/><StarGivers s={s} setS={setS} people={people} frozen={frozen} roundKey={recordKey(s,'ride')}/></>}
-  actions={<><button type="button" className="btn soft" onClick={()=>setWhere(null)}>{l('Noch ein Flug!','再飞一次！')}</button><button type="button" className="btn big" onClick={()=>setS(old=>completeActivity(old,'ride'))}>{l('Weiter fliegen','继续飞')} →</button></>}>
+  say={<StarGivers s={s} setS={setS} people={people} frozen={frozen} roundKey={recordKey(s,'ride')}/>}
+  actions={<><Go soft icon="again" label={l('Noch ein Flug!','再飞一次！')} onClick={()=>setWhere(null)}/><Go icon="next" label={l('Weiter fliegen','继续飞')} onClick={()=>setS(old=>completeActivity(old,'ride'))}/></>}>
   <div className="souvenir" aria-hidden="true"><Spirit icon={trip.scenes[trip.scenes.length-1]!.icon}/></div>
  </GameShell>;
 }

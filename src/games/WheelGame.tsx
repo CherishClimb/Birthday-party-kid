@@ -2,12 +2,12 @@ import {useEffect,type CSSProperties} from 'react';
 import {completeActivity} from '../game/session';
 import {spinWheel} from '../game/content';
 import {wheelTasksFor} from '../game/birthdayWheel';
-import {GameShell,Say,StarGivers,recordKey,type GameProps} from '../app/parts';
+import {GameShell,Go,Shout,StarGivers,recordKey,type GameProps} from '../app/parts';
 import {personName} from '../app/settings';
 import {useLang} from '../app/lang';
 import {sfx} from '../audio/sfx';
 import {hero} from '../world/Hero';
-import {SvgSpirit} from '../world/Spirit';
+import {Spirit,SvgSpirit} from '../world/Spirit';
 import {RAINBOW} from '../world/Unicorn';
 
 const point=(deg:number,r:number)=>[200+r*Math.cos(deg*Math.PI/180),200+r*Math.sin(deg*Math.PI/180)] as const;
@@ -26,12 +26,13 @@ export function WheelGame({s,setS,people,short,frozen}:GameProps&{short:boolean}
  });};
  const finished=w.turn>=max;
  return <GameShell title={l('Das große Zauberrad','魔法大转盘')} step={Math.max(0,w.turn-(task?0:1))} steps={max} className="wheel-game"
-  say={w.spinning?<Say text={['Dreh dich, dreh dich …','转呀转，转呀转……']}/>:task
-   ?<><Say text={task.label} small={task.text}/><StarGivers s={s} setS={setS} people={people} frozen={frozen} roundKey={recordKey(s,`wheel-${w.turn}`)}/></>
-   :<Say text={['Wer dreht das Rad?','谁来转一转？']}/>}
+  say={w.spinning?<Shout text={['Dreh dich …','转呀转……']}/>:task
+   ?<><Shout text={task.label}/><StarGivers s={s} setS={setS} people={people} frozen={frozen} roundKey={recordKey(s,`wheel-${w.turn}`)}/></>
+   :<Shout text={['Wer dreht?','谁来转？']}/>}
   actions={!w.spinning&&<>{people.length>0&&!task&&<select className="who" aria-label={l('Wer dreht?','谁来转？')} value={w.owner??''} onChange={e=>{const p=people.find(x=>x.id===e.target.value);setS(old=>({...old,wheel:{...old.wheel,owner:p?.id??null,age:p?.age??4,task:null}}));}}><option value="">{l('Alle zusammen','大家一起')}</option>{people.map((p,i)=><option key={p.id} value={p.id}>{personName(p,people,zh)}</option>)}</select>}
-   {!finished&&<button type="button" className={`btn big ${task?'soft':''}`} onClick={spin}>{task?l('Noch einmal!','再转一次！'):l('Drehen!','转起来！')}</button>}
-   {task&&<button type="button" className="btn big" onClick={()=>setS(old=>completeActivity(old,'wheel'))}>{l('Weiter fliegen','继续飞')} →</button>}</>}>
+   {!finished&&<Go soft={!!task} icon="again" label={task?l('Noch einmal!','再转一次！'):l('Drehen!','转起来！')} onClick={spin}/>}
+   {task&&<Go icon="next" label={l('Weiter fliegen','继续飞')} onClick={()=>setS(old=>completeActivity(old,'wheel'))}/>}</>}>
+  {task&&<span className="wheel-prize" key={w.turn} aria-hidden="true"><Spirit icon={task.icon}/></span>}
   <div className="wheel-toy"><span className="wheel-pin" aria-hidden="true"/>
    <svg className={`wheel ${w.spinning?'spinning':''}`} key={w.turn} viewBox="0 0 400 400" style={{'--from':`${w.from}deg`,'--to':`${w.angle}deg`,transform:`rotate(${w.angle}deg)`} as CSSProperties} role="img" aria-label={l('Zauberrad','魔法大转盘')}>
     <circle cx="200" cy="200" r="197" fill="#ecca8a" stroke="#a87237" strokeWidth="2"/>

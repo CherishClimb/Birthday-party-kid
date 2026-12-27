@@ -19,7 +19,6 @@ export const LANDS:Record<LandId,Land>={
  leaders:land('leaders','Mondlichtung','月光林地','night'),
  partners:land('partners','Spiegelsee','镜湖','sea'),
  snack:land('snack','Beerenwiese','浆果草地','gold',true,'berries'),
- birthday:land('birthday','Sternenwald','星星森林','night'),
  wheel:land('wheel','Rosenwald','玫瑰森林','rose'),
  cake:land('cake','Rosenlichtung','玫瑰花园','rose'),
  ride:land('ride','Wolkenhafen','云海','rose',false),

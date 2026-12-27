@@ -1,4 +1,4 @@
-# 独角兽大冒险生日会 · Einhorn-Abenteuer (0.5)
+# 独角兽大冒险生日会 · Einhorn-Abenteuer (0.6)
 
 A shared-screen birthday adventure for children aged 2, 4 and 6 and their grown-ups, in Chinese and German. A girl on a unicorn flies through a painted, rose-coloured storybook forest, from game to game, to the birthday castle, where everyone celebrates the birthday child.
 
@@ -19,29 +19,27 @@ After one full load the finished version also works offline. Names, ages and pro
 
 ## How a game is built
 
-Every game follows the same rhythm: **do something → get a surprise → move your body**. Each shows one job per age: the two-year-olds with a grown-up, the four-year-olds as a pair, the six-year-olds with a real challenge.
+It is a loud party, so nobody should have to read or explain. Every screen shows **one picture, one or two words, one big button**; the rule plays by itself before the game starts. In the movement games three figures of different height, marked 2, 4 and 6, show how each age does the same move.
 
-Stars are given by the host: for a right answer, for joining in, or at any moment with the star button at the top. Every star lights up at the castle.
+Stars are given by the host: for a right answer, for joining in, or at any moment with the star button at the top. Stars and flowers caught by jumping between the games fly into the same number.
 
-| Game | Surprise | Movement |
-| --- | --- | --- |
-| Secret of the tree stump | a garbled sound (3 stars), a riddle (2), three shadows in the dark (1) | become what it was |
-| Rainbow animals | an animal hatches from each colour | move like it |
-| Crown workshop | the girl on the unicorn wears a crown too | show your crown's power |
-| Transformation dance | spells dealt fresh each time; the six-year-old is the wizard | frog, robot, jelly, freeze … |
-| Berry meadow | every berry enchants the whole painting | copy what happens, then really eat |
-| Magic flight | space, sea or dinosaurs; a friend wakes up at the end | duck, dodge, float, tiptoe, dance |
-| Mirror dance | shrink, then BOOM | mirror a partner |
-| Star dance | the moon wakes | pick a star for the birthday child |
-| Magic wheel, topping-rain cake | optional extras | |
+| Game | What happens |
+| --- | --- |
+| What do I hear? | a garbled sound, three or four pictures, tap the right one; each wrong tap costs one of three stars |
+| Freeze dance | music on: become a frog, a robot, a butterfly … music off: nobody moves |
+| My unicorn | every child picks a unicorn, feeds it (each berry colours the mane), adds one ornament; it carries the child's name and becomes their portrait in the whole game |
+| Magic mirror | mum and little one, friend and friend: the one with the star leads, then they swap |
+| Colour hunt | find something in that colour in the room; each colour lights a band of the rainbow |
+| Story flight | space, sea or dinosaurs; seven scenes to dance, each with its own music |
+| Crown workshop, magic wheel, cake | optional extras |
 
 ## Files
 
 - `src/app/`: screens, dialogs, settings, shared parts
-- `src/game/`: rules and all texts, no React. New tasks go into `content.ts`, dances and spells into `session.ts`
+- `src/game/`: rules and all texts, no React. New tasks go into `content.ts`, dances into `session.ts`, the moves of each age into `movements.ts`
 - `src/games/`: one file per game
 - `src/art/`, `src/fonts/`: paintings and typefaces
-- `src/world/`: unicorn, dancer, painted landscapes, particles
+- `src/world/`: unicorn, the children's unicorns (`Foal.tsx`), dancing figures (`Dancer.tsx`, `Figures.tsx`), painted landscapes, particles
 - `src/finale/`: castle, song, candles, wishes, letter
 - `src/audio/`, `src/styles/`, `public/`
 
@@ -52,11 +50,11 @@ npm test                                                             # rules and
 node scripts/browser-check.mjs http://127.0.0.1:4174/ test-results   # plays it in Chrome, with preview running
 ```
 
-The second one plays every game and the finale and checks phone, tablet, laptop and TV sizes. To run only some parts, add names, for example `flight,snack`.
+The second one plays every game and the finale and checks phone, tablet, laptop and TV sizes. To run only some parts, add names, for example `flight,feeding`. `whole party` plays everything from start to finale at full length and takes about six minutes.
 
 ## Credits
 
-Background music `public/audio/einhorn-groove.mp3` is an original instrumental made for this game; "Happy Birthday" and the sound effects are generated in the browser. The five mystery sounds are CC0, see [CREDITS.md](./public/sounds/CREDITS.md). Fonts: Alegreya and LXGW WenKai (SIL Open Font License 1.1, texts in `src/fonts/`). `storybook.woff2` is a subset of LXGW WenKai Medium: if a new Chinese character looks different from the others, it is missing there. The paintings in `src/art/` are based on storybook pictures supplied by the family.
+Background music `public/audio/einhorn-groove.mp3` is an original instrumental made for this game, and so are the loops for the movement games and the feeding (`freeze`, `mirror`, `feed`, `story-*`); "Happy Birthday" and the sound effects are generated in the browser. The five mystery sounds are CC0, see [CREDITS.md](./public/sounds/CREDITS.md). Fonts: Alegreya and LXGW WenKai (SIL Open Font License 1.1, texts in `src/fonts/`). `storybook.woff2` is a subset of LXGW WenKai Medium: if a new Chinese character looks different from the others, it is missing there. The paintings in `src/art/` are based on storybook pictures supplied by the family.
 
 Some files stay on the family computer (see `.gitignore`): the previous version in `_backup-v0.4/`, its pictures in `public/art/` and early planning notes.
 

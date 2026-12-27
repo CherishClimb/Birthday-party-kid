@@ -6,10 +6,12 @@ export const SETTINGS='einhorn-party:settings:v3';
 /** Two four-year-olds (one of them the birthday girl), two six-year-olds, three two-year-olds with their mums. */
 export const partyGuests=():Person[]=>([[4,3],[4,0],[6,1],[6,4],[2,2],['adult',2],[2,5],['adult',5],[2,7],['adult',7]] as const).map(([age,color],i)=>({id:`gast-${i}`,name:'',kind:age==='adult'?'adult':'child',age,leader:age===6,color}));
 export const BIRTHDAY_GUEST='gast-0';
-const OLD_DEFAULT='sound,hunt,craft,leaders,partners,snack,birthday';
+/** Recommended routes of earlier versions: whoever still has one gets the new one. */
+const OLD_DEFAULTS=['sound,hunt,craft,leaders,partners,snack,birthday','sound,hunt,craft,leaders,snack,ride,partners,birthday'];
 export function initialSettings():Settings{
  let saved:Partial<Settings>={};try{saved=JSON.parse(localStorage.getItem(SETTINGS)??'{}')??{};}catch{}
- const program=Array.isArray(saved.program)&&saved.program.length>0&&saved.program.every(id=>ALL_CHALLENGES.includes(id))&&saved.program.join()!==OLD_DEFAULT?saved.program:[...DEFAULT_PROGRAM];
+ const chosen=Array.isArray(saved.program)&&!OLD_DEFAULTS.includes(saved.program.join())?saved.program.filter(id=>ALL_CHALLENGES.includes(id)):[];
+ const program=chosen.length?chosen:[...DEFAULT_PROGRAM];
  return {
   zh:typeof saved.zh==='boolean'?saved.zh:true,bilingual:saved.bilingual!==false,muted:saved.muted===true,
   volume:typeof saved.volume==='number'?Math.max(0,Math.min(1,saved.volume)):.7,

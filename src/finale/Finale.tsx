@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState,type CSSProperties} from 'react';
 import type {Bi,Session} from '../game/session';
 import {candleCount,personName,type Settings} from '../app/settings';
-import {Say,players,starCount} from '../app/parts';
+import {Shout,Tap,players,starCount} from '../app/parts';
 import {Star} from '../app/Icon';
 import {useLang} from '../app/lang';
 import {playBirthdaySong,sfx} from '../audio/sfx';
@@ -25,7 +25,7 @@ export function Finale({s,opts,onMusic,onHome,onMore}:{s:Session;opts:Settings;o
  const [line,setLine]=useState(-1),[lit,setLit]=useState(()=>Array<boolean>(candleCount(opts)).fill(true));
  const [given,setGiven]=useState<string[]>([]),[wish,setWish]=useState<Bi|null>(null);
  const stopSong=useRef<(()=>void)|null>(null);
- const name=opts.name.trim(),kids=players(opts.people),stars=kids.reduce((n,p)=>n+starCount(s,p.id),0);
+ const name=opts.name.trim(),kids=players(opts.people),stars=s.sparkles+kids.reduce((n,p)=>n+starCount(s,p.id),0);
  const sky=()=>({x:innerWidth*(.12+Math.random()*.76),y:innerHeight*(.1+Math.random()*.32)});
  // Every star the host gave away lights up the sky.
  useEffect(()=>{
@@ -59,12 +59,12 @@ export function Finale({s,opts,onMusic,onHome,onMore}:{s:Session;opts:Settings;o
  return <main className={`finale finale-${stage}`} onPointerDown={e=>{if(e.target===e.currentTarget){magic.firework(e.clientX,e.clientY);sfx.firework();}}}>
   {stage!=='letter'&&NameArt}
   {(stage==='song'||stage==='candles'||stage==='arrive')&&<div className="finale-cake"><CakeArt toppings={s.cakeDecorations.length?s.cakeDecorations:['🍓','🌸','🌼','🌸','🍓','🫐']} candles={lit} onCandle={stage==='candles'?i=>puff([i]):undefined} label={l('Geburtstagskuchen','生日蛋糕')} candleLabel={l('Kerze auspusten','吹灭蜡烛')}/></div>}
-  {stage==='arrive'&&<div className="game-foot"><Say text={name?[`Wir sind da! Alle Sterne leuchten für ${name}.`,`到啦！所有的星星，都为${name}闪耀。`]:['Wir sind da! Alle Sterne leuchten für dich.','到啦！所有的星星，都为你闪耀。']}/>{stars>0&&<ul className="parade card">{kids.map(p=><li key={p.id}><Avatar color={p.color}/><span>{personName(p,opts.people,zh)}</span><b><Star/>{starCount(s,p.id)}</b></li>)}</ul>}<div className="actions"><button type="button" className="btn big" onClick={sing}>{l('Wir singen zusammen','一起唱生日歌')}</button></div></div>}
+  {stage==='arrive'&&<div className="game-foot"><Shout text={['Alle Sterne für dich!','星星都为你闪！']}/>{kids.length>0&&<ul className="parade card">{kids.map(p=><li key={p.id}><Avatar id={p.id} color={p.color}/><span>{personName(p,opts.people,zh)}</span><b><Star/>{starCount(s,p.id)}</b></li>)}</ul>}<div className="actions"><button type="button" className="btn big" onClick={sing}>{l('Wir singen zusammen','一起唱生日歌')}</button></div></div>}
   {stage==='song'&&<div className="game-foot"><section className="lyrics card" aria-live="polite">{lyrics.map((x,i)=><p key={i} className={i===line?'now':i<line?'sung':''}>{t(x)}</p>)}</section><div className="actions"><button type="button" className="link light" onClick={skipSong}>{l('Weiter zu den Kerzen','直接去吹蜡烛')} →</button></div></div>}
-  {stage==='candles'&&<div className="game-foot"><Say text={out?['Dein Wunsch fliegt zu den Sternen!','你的愿望飞到星星上啦！']:['Wünsch dir was … und puuusten!','许个愿……呼——吹蜡烛！']} small={out?undefined:['Tippt auf die Kerzen oder pustet alle zusammen.','点一点蜡烛，或者大家一起吹。']}/><div className="actions">{out?<button type="button" className="btn big" onClick={()=>setStage('wishes')}>{l('Und jetzt: Glückwünsche','大家送祝福')}</button>:<button type="button" className="btn big" onClick={()=>puff(lit.map((_,i)=>i))}>{l('Alle zusammen pusten!','大家一起吹！')}</button>}</div></div>}
+  {stage==='candles'&&<div className="game-foot"><Shout text={out?['Hurra!','耶！']:['Wünsch dir was … pusten!','许个愿……呼——']}/><div className="actions">{out?<button type="button" className="btn big" onClick={()=>setStage('wishes')}>{l('Und jetzt: Glückwünsche','大家送祝福')}</button>:<button type="button" className="btn big" onClick={()=>puff(lit.map((_,i)=>i))}>{l('Alle zusammen pusten!','大家一起吹！')}</button>}</div></div>}
   {stage==='wishes'&&<>
-   <div className="blessers">{guests.map((g,i)=><button type="button" key={g.id} className={`blesser ${given.includes(g.id)?'given':''}`} style={{animationDelay:`${i*-.7}s`} as CSSProperties} onClick={e=>bless(g.id,WISHES[i%WISHES.length]!,e.currentTarget)}><span className="balloon" style={{'--hue':TINTS[g.color%8]} as CSSProperties}><Avatar color={g.color} happy={given.includes(g.id)}/></span><b>{g.name}</b></button>)}</div>
-   <div className="game-foot"><Say text={wish??['Tippt auf eine Laterne und schickt einen Wunsch!','点亮一盏灯，送出你的祝福！']} small={wish?undefined:['Sagt den Wunsch zusammen laut.','大家一起大声说出来。']}/><div className="actions"><button type="button" className="btn soft big" onClick={unicornBless}>{l('Einhorn-Segen','独角兽的祝福')}</button><button type="button" className="btn big" onClick={()=>setStage('letter')}>{l('Ein Brief für dich','给你的信')}</button></div></div>
+   <div className="blessers">{guests.map((g,i)=><button type="button" key={g.id} className={`blesser ${given.includes(g.id)?'given':''}`} style={{animationDelay:`${i*-.7}s`} as CSSProperties} onClick={e=>bless(g.id,WISHES[i%WISHES.length]!,e.currentTarget)}><span className="balloon" style={{'--hue':TINTS[g.color%8]} as CSSProperties}><Avatar id={g.id} color={g.color} happy={given.includes(g.id)}/></span><b>{g.name}</b></button>)}{!given.length&&<Tap/>}</div>
+   <div className="game-foot"><Shout text={wish??['Wer wünscht ihr was?','谁来送祝福？']}/><div className="actions"><button type="button" className="btn soft big" onClick={unicornBless}>{l('Einhorn-Segen','独角兽的祝福')}</button><button type="button" className="btn big" onClick={()=>setStage('letter')}>{l('Ein Brief für dich','给你的信')}</button></div></div>
   </>}
   {stage==='letter'&&<div className="letter-wrap"><article className="letter card">
    <h1>{name?l(`Liebe ${name},`,`亲爱的${name}：`):l('Liebes Geburtstagskind,','亲爱的小寿星：')}</h1>

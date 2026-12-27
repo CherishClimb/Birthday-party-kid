@@ -1,53 +1,37 @@
 import {useEffect,useRef,useState,type CSSProperties,type Dispatch,type ReactNode,type SetStateAction} from 'react';
-import type {Bi,Person,Roles as RoleTexts,Session} from '../game/session';
-import type {Act} from '../game/content';
-import {speak,useVoice} from '../audio/speech';
+import type {Bi,Person,Session} from '../game/session';
+import {speak} from '../audio/speech';
 import {sfx} from '../audio/sfx';
 import {Avatar} from '../world/Unicorn';
-import {Spirit} from '../world/Spirit';
 import {Icon,Star} from './Icon';
 import {hero} from '../world/Hero';
-import {magic,rain} from '../world/magic';
+import {magic} from '../world/magic';
 import {personName} from './settings';
 import {useLang} from './lang';
 
 export interface GameProps{s:Session;setS:Dispatch<SetStateAction<Session>>;people:Person[];frozen:boolean;}
 
-/** One frame for every game: title on top, one toy in the middle, one sentence, one big button. */
+/** One frame for every game: one toy in the middle, a word or two, one big button. */
 export function GameShell({title,step,steps,children,say,actions,className=''}:{title:string;step?:number;steps?:number;children:ReactNode;say:ReactNode;actions?:ReactNode;className?:string}){
  return <main className={`game ${className}`}>
-  <header className="game-title"><h1>{title}</h1>{steps!==undefined&&steps>1&&<div className="dots" aria-label={`${(step??0)+1} / ${steps}`}>{Array.from({length:steps},(_,i)=><i key={i} className={i<(step??0)?'done':i===step?'now':''}/>)}</div>}</header>
+  <header className="game-title"><h1 className="sr-only">{title}</h1>{steps!==undefined&&steps>1&&<div className="dots" aria-label={`${(step??0)+1} / ${steps}`}>{Array.from({length:steps},(_,i)=><i key={i} className={i<(step??0)?'done':i===step?'now':''}/>)}</div>}</header>
   <div className="game-stage">{children}</div>
   <div className="game-foot">{say}{actions&&<div className="actions">{actions}</div>}</div>
  </main>;
 }
 
-/** What the unicorn says: short and large, read aloud on request when the device has a voice for it. */
-export function Say({text,small,children}:{text:Bi;small?:Bi;children?:ReactNode}){
- const {t,other,zh,bilingual,l}=useLang();const voice=useVoice(zh);
- return <section className="say card" aria-live="polite"><div className="say-line"><h2>{t(text)}</h2>{voice&&<button type="button" className="speak" aria-label={l('Vorlesen','读给我听')} onClick={()=>speak(small?`${t(text)} ${t(small)}`:t(text),zh)}><Icon name="sound"/></button>}</div>{small&&<p>{t(small)}</p>}{bilingual&&<p className="other" lang={zh?'de':'zh-CN'}>{other(text)}</p>}{children}</section>;
+/** A word or two in very large letters, spoken aloud where the device has a voice. Everything else is shown, not told. */
+export function Shout({text,muted=true,quiet=false}:{text:Bi;muted?:boolean;quiet?:boolean}){
+ const {t,other,zh,bilingual}=useLang();const line=t(text);
+ useEffect(()=>{if(!muted&&!quiet)speak(line,zh);},[line,muted]);
+ return <p className="shout" key={line} aria-live="polite"><b>{line}</b>{bilingual&&other(text)!==line&&<small lang={zh?'de':'zh-CN'}>{other(text)}</small>}</p>;
 }
-
-/** One game, three jobs. Each child finds their own unicorn next to what they can do. */
-export function Roles({roles,people}:{roles:RoleTexts;people:Person[]}){
- const {t,l}=useLang();const kids=people.filter(p=>p.kind==='child');
- const rows=([[2,roles.small],[4,roles.star],[6,roles.big]] as const).map(([age,text])=>({age,text,who:kids.filter(p=>p.age===age)})).filter(r=>!kids.length||r.who.length);
- return <ul className="roles">{rows.map(r=><li key={r.age} className={`role role-${r.age}`}><span className="role-who">{r.who.length?r.who.slice(0,3).map(p=><Avatar key={p.id} color={p.color}/>):<i>{r.age}</i>}</span><span><b>{l(`${r.age} Jahre`,`${r.age}岁`)}</b>{t(r.text)}</span></li>)}</ul>;
+/** The one big button, with a picture that needs no reading. */
+export function Go({label,onClick,icon='play',soft=false}:{label:string;onClick:()=>void;icon?:'play'|'next'|'again'|'check';soft?:boolean}){
+ return <button type="button" className={`go go-${icon} ${soft?'soft':''}`} aria-label={label} title={label} onClick={onClick}><Icon name={icon}/></button>;
 }
-
-/** Everybody becomes something for a few seconds, then the surprise pops. */
-export function ActOut({act,frozen,seconds=10,onDone}:{act:Act;frozen:boolean;seconds?:number;onDone:()=>void}){
- const [left,setLeft]=useState(seconds);const done=useRef(onDone);done.current=onDone;
- useEffect(()=>{if(frozen||left<=0)return;const id=window.setTimeout(()=>setLeft(n=>n-1),1000);return()=>clearTimeout(id);},[left,frozen]);
- useEffect(()=>{if(left>0)return;rain(act.pop);sfx.arrive();hero.cheer(false);done.current();},[left<=0]);
- return <div className="act"><span className={`act-icon motion-${act.motion}`} aria-hidden="true"><Spirit icon={act.icon}/></span><span className="count act-count" style={{'--p':left/seconds} as CSSProperties} aria-hidden="true"><b>{left}</b></span></div>;
-}
-
-/** Hints for grown-ups stay folded away so the screen belongs to the children. */
-export function ParentTip({children}:{children:ReactNode}){
- const {l}=useLang();
- return <details className="tip"><summary>{l('Tipp für Erwachsene','给大人的小提示')}</summary><div>{children}</div></details>;
-}
+/** A fingertip that shows where to tap. */
+export const Tap=()=><svg className="tap" viewBox="0 0 64 80" aria-hidden="true"><circle cx="26" cy="18" r="15" fill="none" stroke="#fff3d0" strokeWidth="3"/><path d="M20 20c0-9 12-9 12 0v22l3-1c4-1 7 0 8 3 4-2 8 0 8 4 4-1 7 1 7 5v9c0 10-7 16-17 16-9 0-13-4-17-11L11 53c-3-6 3-10 7-6l2 3Z" fill="#fff8ef" stroke="#a2506d" strokeWidth="2.6" strokeLinejoin="round"/></svg>;
 
 export const recordKey=(s:Session,part:string)=>`${s.currentChallenge??s.screen}:${part}`;
 /** Stars are for the children; grown-ups only collect them when they play alone. */
@@ -82,10 +66,10 @@ export function StarGivers({s,setS,people:everyone,roundKey,worth=1,title}:GameP
  const toggle=(id:string)=>{const on=chosen.includes(id);if(!on)give([id]);else sfx.tap();save(old=>on?old.filter(x=>x!==id):[...old,id]);};
  const missing=people.filter(p=>!chosen.includes(p.id)).map(p=>p.id);
  return <section className="givers card">
-  <div className="givers-head"><b className="givers-title">{title?t(title):l('Wer hat mitgemacht? Sterne verteilen!','谁一起参加啦？主持人发星星！')}{worth>1&&<span className="worth">{Array.from({length:worth},(_,i)=><Star key={i}/>)}</span>}</b>
+  <div className="givers-head"><b className="givers-title">{title?t(title):l('Sterne!','发星星！')}{worth>1&&<span className="worth">{Array.from({length:worth},(_,i)=><Star key={i}/>)}</span>}</b>
    {missing.length>0&&people.length>1&&<button type="button" className="chip all" onClick={()=>{give(missing);save(()=>people.map(p=>p.id));}}>{l('Alle!','大家都有！')}</button>}</div>
   <div className="givers-row">{people.map(p=><button type="button" key={p.id} aria-pressed={chosen.includes(p.id)} className={`giver ${chosen.includes(p.id)?'on':''}`} onClick={()=>toggle(p.id)}>
-   <Avatar color={p.color} happy={chosen.includes(p.id)}/><span>{personName(p,everyone,zh)}</span>
+   <Avatar id={p.id} color={p.color} happy={chosen.includes(p.id)}/><span>{personName(p,everyone,zh)}</span>
    <b className="pocket" ref={el=>{if(el)pockets.current.set(p.id,el);else pockets.current.delete(p.id);}} aria-label={l(`${starCount(s,p.id)} Sterne`,`${starCount(s,p.id)}颗星星`)}><Star/>{starCount(s,p.id)}</b>
   </button>)}</div>
   {flights.map(f=><span key={f.key} className="flight" style={f.style} aria-hidden="true" onAnimationEnd={()=>land(f)}><Star/></span>)}

@@ -15,17 +15,10 @@
 
 /* A full page of the storybook; the crop is steered so the important corner always stays visible */
 .plate{--px:.5;--py:.5;position:absolute;width:max(100vw,133.34vh);height:max(75vw,100vh);left:calc((100vw - max(100vw,133.34vh))*var(--px));top:calc((100vh - max(75vw,100vh))*var(--py));animation:dawn 1.6s ease both}
-.plate img{width:100%;height:100%;display:block;transform-origin:61% 34%;transition:transform 1.6s var(--ease),clip-path 1.2s var(--ease)}
+.plate img{width:100%;height:100%;display:block;transform-origin:61% 34%;transition:filter 1.2s ease}
+.plate[data-soft="1"] img{filter:blur(7px) brightness(.93) saturate(.9)}
 .plate-stump{--px:.85;--py:1}.plate-berries{--px:.55;--py:.62}
 .plate::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 60% 40%,transparent 45%,#4a1f3a66)}
-.plate[data-fx=big] img{transform:scale(1.9)}
-.plate[data-fx=tiny] img{transform:scale(.5);clip-path:circle(27% at 58% 40%)}
-.plate[data-fx=spin] img{animation:fx-spin 5s cubic-bezier(.5,0,.3,1) both}
-.plate[data-fx=float] img{animation:fx-float 6s ease-in-out both}
-.plate[data-fx=rainbow] img{animation:fx-rainbow 6s linear both}
-@keyframes fx-spin{40%{transform:rotate(180deg) scale(1.65)}100%{transform:rotate(360deg)}}
-@keyframes fx-float{0%,100%{transform:none}25%{transform:scale(1.18) translateY(-4%) rotate(-2.5deg)}50%{transform:scale(1.22) translateY(4%) rotate(2deg)}75%{transform:scale(1.18) translateY(-4%) rotate(-1.5deg)}}
-@keyframes fx-rainbow{50%{transform:scale(1.06)}100%{filter:hue-rotate(360deg) saturate(1.1)}}
 
 .landmark{position:absolute;right:7vw;bottom:32vh;height:48vh;transition:transform 2.2s cubic-bezier(.16,.7,.3,1),opacity 1s}
 .landmark-away{transform:translateX(125vw);transition:none}
@@ -42,7 +35,7 @@
 .hero{position:absolute;z-index:6;left:0;bottom:0;width:var(--w);transform:translate(var(--x),calc(-1*var(--y)));transition:transform 2s cubic-bezier(.45,.05,.3,1),width 1.6s cubic-bezier(.45,.05,.3,1)}
 .hero-home{--w:min(60vw,82vh);--x:calc(50vw - var(--w)/2 - 1vw);--y:26vh}
 .hero-run{--w:min(40vw,52vh);--x:max(1vw,calc(26vw - var(--w)/2));--y:13vh}
-.hero-fly{--w:min(46vw,60vh);--x:max(-1vw,calc(30vw - var(--w)/2));--y:36vh}
+.hero-fly{--w:min(42vw,54vh);--x:max(-1vw,calc(30vw - var(--w)/2));--y:55vh}
 .hero-run .hero-touch{animation:none}
 .hero-game{--w:min(25vw,43vh);--x:.5vw;--y:60vh}
 .hero-offstage{--w:60vh;--x:-90vh;--y:64vh}
@@ -57,13 +50,12 @@
 
 .run-scene{position:absolute;inset:0;z-index:8;cursor:pointer;touch-action:none;user-select:none}
 .flyer{position:absolute;left:0;top:0;width:9.5vh;height:9.5vh;border-radius:50%;background:radial-gradient(closest-side,#fff6dc 20%,#ffe9bfa6 55%,transparent)}
+.flyer .star{width:78%;height:78%;margin:11%;filter:drop-shadow(0 0 10px #fff0c4);animation:wiggle 2s ease-in-out infinite alternate;pointer-events:none}
 .flyer .spirit{width:72%;height:72%;margin:14%;animation:wiggle 2.4s ease-in-out infinite alternate;pointer-events:none}
 .flyer.got{pointer-events:none;opacity:0;transition:opacity .12s}
-.run-hint{position:absolute;left:50%;bottom:4vh;translate:-50%;padding:.35em 1.3em;border-radius:99px;background:var(--paper);border:1px solid #dcb487;box-shadow:var(--shadow);font:600 clamp(20px,3.2vh,32px) var(--display);white-space:nowrap;pointer-events:none;transition:opacity .8s}
-.run-hint.fade{opacity:0}
+.run-hint{position:absolute;left:50%;bottom:4vh;translate:-50%;pointer-events:none;animation:dawn 1s}
 .arrive-card{position:absolute;left:50%;bottom:5vh;translate:-50%;width:min(600px,calc(100vw - 32px));padding:34px 34px 14px;display:grid;justify-items:center;gap:12px;text-align:center;cursor:default;animation:pop .7s var(--ease)}
-.arrive-card h2{font-size:clamp(30px,5vh,50px);color:var(--rose-deep)}.arrive-card p{font-size:clamp(19px,2.5vh,25px);color:var(--ink-soft);margin-bottom:8px}
-.ribbon{font:600 clamp(17px,2.2vh,22px) var(--display);letter-spacing:.12em;color:#a87237}.ribbon::before,.ribbon::after{content:'';display:inline-block;width:42px;height:1px;background:#cf9f57;vertical-align:middle;margin:0 14px}
+.arrive-card h2{font-size:clamp(30px,5vh,50px);color:var(--rose-deep)}.arrive-card p{font-size:clamp(19px,2.5vh,25px);color:var(--ink-soft);margin-bottom:8px}.arrive-card h2{font-size:clamp(36px,7vh,72px)}
 
 @keyframes dawn{0%{opacity:0}}
 @keyframes twinkle{50%{opacity:.35;transform:scale(.82)}}
@@ -79,7 +71,7 @@
  .hero-game{--w:min(44vw,27vh);--x:-3vw;--y:calc(100vh - var(--bar) - 27vw - 26px)}
  .hero-finale{--w:min(42vw,25vh);--x:-1vw;--y:calc(100vh - var(--bar) - 27vw)}
  .landmark{height:34vh;right:2vw;bottom:44vh}.app.screen-finale .landmark,.mark-finale{height:62vh;bottom:24vh;right:calc(50vw - 35.5vh)}
- .plate-berries{--px:.56}.run-hint{bottom:7vh}
+ .plate-berries{--px:.56}.run-hint{position:absolute;left:50%;bottom:4vh;translate:-50%;pointer-events:none;animation:dawn 1s}
 }
 @media(max-height:560px) and (min-width:761px){.hero-home{--w:80vh;--y:23vh}}
 /* Reduced motion: she still floats there, but nothing swings or scrolls. */

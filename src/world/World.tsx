@@ -1,6 +1,5 @@
 import {memo,useEffect,useRef,useState} from 'react';
 import {art} from '../art';
-import type {Fx} from '../game/content';
 import {landOf,type Land,type LandId} from './lands';
 import {Landmark} from './Landmark';
 
@@ -8,14 +7,12 @@ import {Landmark} from './Landmark';
 export const camera={target:0,speed:0,x:0};
 /** The storybook page currently on screen, if there is one. */
 const PAGES={stump:{horn:[.607,.365],head:[.49,.3]},berries:{horn:[.49,.33],head:[.61,.36]}} as const;
-let enchanted=0;
 export const plate={
  el:null as HTMLElement|null,
  /** Picture coordinates (0–1) to screen pixels. */
  point(u:number,v:number){const r=plate.el?.getBoundingClientRect();return r?{x:r.left+r.width*u,y:r.top+r.height*v}:null;},
  horn(){const p=PAGES[plate.el?.dataset.page as keyof typeof PAGES]?.horn;return p?plate.point(p[0],p[1]):null;},
  head(){const p=PAGES[plate.el?.dataset.page as keyof typeof PAGES]?.head;return p?plate.point(p[0],p[1]):null;},
- enchant(fx:Fx|null){const el=plate.el;clearTimeout(enchanted);if(!el)return;delete el.dataset.fx;if(!fx)return;void el.offsetWidth;el.dataset.fx=fx;enchanted=window.setTimeout(()=>{delete el.dataset.fx;},6000);},
 };
 /** Tile width over height, speed, height in vh and distance from the bottom edge in vh. */
 const LAYERS=[{name:'clouds',ratio:1540/490,speed:.07,height:56,bottom:20,wind:.006},{name:'firs',ratio:1236/282,speed:.3,height:40,bottom:9,wind:0},{name:'near',ratio:1236/352,speed:.85,height:44,bottom:-10,wind:0}] as const;
