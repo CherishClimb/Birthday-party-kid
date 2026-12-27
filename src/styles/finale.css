@@ -1,0 +1,39 @@
+.finale{position:absolute;inset:var(--bar) 0 0;z-index:8;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);justify-items:center;gap:1vh;padding:0 16px 2.4vh;overflow:hidden auto}
+.finale-letter{grid-template-rows:1fr}
+.finale>*{pointer-events:none}.finale button,.finale .card,.finale .candle{pointer-events:auto}
+.name-art{text-align:center;color:#fffaf0;font-size:clamp(50px,min(12vw,14vh),150px);line-height:1}
+.name-art small{display:block;font-size:.3em;letter-spacing:.2em;color:#ffedc6;text-shadow:0 1px 10px #5b2347;margin-bottom:.12em}
+.name-art i{display:inline-block;font-style:normal;letter-spacing:.04em;text-shadow:0 0 34px #ffd99a,0 0 12px #fff3d0,0 4px 18px #5b2347d9;animation:letters 4.6s calc(var(--i)*.35s) ease-in-out infinite}
+.finale-wishes .name-art,.finale-candles .name-art,.finale-song .name-art{font-size:clamp(42px,min(10vw,10.5vh),104px)}
+.finale-cake{height:100%;min-height:200px;display:grid;place-items:end center;grid-template:minmax(0,1fr)/minmax(0,1fr);animation:rise 1.8s var(--ease) both}
+.finale-cake svg{height:100%;width:min(60vh,88vw);max-height:54vh;min-height:0;filter:drop-shadow(0 0 34px #ffe3b599) drop-shadow(0 14px 20px #4a1f3a55)}
+.candle{outline-offset:6px}.finale-candles .candle.lit{cursor:pointer}
+.flame{pointer-events:none;animation:flame .9s ease-in-out infinite alternate}
+.smoke{animation:smoke 2.4s ease-out both}
+.parade{list-style:none;padding:12px 24px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px}
+.parade li{display:grid;justify-items:center;font:600 17px/1.25 var(--display)}.parade .avatar{width:clamp(44px,6.4vh,66px)}.parade b{color:#8a5420}
+.lyrics{padding:18px 40px;text-align:center;font:600 clamp(20px,3.3vh,34px)/1.5 var(--display);color:#c2a0ab}
+.lyrics .now{color:var(--rose-deep);transform:scale(1.08)}.lyrics .sung{color:var(--ink)}
+.lyrics p{transition:.5s}
+.blessers{align-self:center;display:flex;flex-wrap:wrap;justify-content:center;gap:10px clamp(12px,2.6vw,36px);max-width:min(980px,82vw)}
+.blesser{display:grid;justify-items:center;gap:12px;animation:floaty 5.4s ease-in-out infinite}
+/* paper lanterns that light up when someone gives a wish */
+.balloon{position:relative;width:clamp(78px,13.5vh,130px);aspect-ratio:1/1.12;border-radius:46% 46% 40% 40%/42% 42% 34% 34%;background:url(../art/paper.webp),radial-gradient(circle at 50% 72%,#fff0cf,var(--hue) 88%);display:grid;place-items:center;padding:13%;border:1px solid #f5dcae;opacity:.86;box-shadow:0 10px 24px #4a1f3a59;transition:box-shadow .8s,opacity .8s}
+.balloon::before,.balloon::after{content:'';position:absolute;left:32%;right:32%;height:7px;background:#c8934a;border-radius:4px}.balloon::before{top:-5px}.balloon::after{bottom:-5px}
+.blesser b{padding:2px 14px 3px;border-radius:99px;background:#fff8efe8;font:600 18px var(--display)}
+.blesser.given .balloon{opacity:1;box-shadow:0 0 0 2px #fff3d0,0 0 70px 14px #ffdc96}
+.letter-wrap{align-self:center;display:grid;justify-items:center;gap:2vh;width:100%}
+.letter{width:min(740px,100%);padding:clamp(22px,4.4vh,48px) clamp(24px,5vw,64px);display:grid;gap:1.6vh;font-size:clamp(19px,2.8vh,27px);line-height:1.65;animation:unfold 1.4s var(--ease) both}
+.letter h1{font-size:1.6em;color:var(--rose-deep)}.letter .sign{text-align:right;font:600 1.15em var(--display);color:#a87237}
+.group-photo{padding:.25em 1.2em;border-radius:99px;background:#5b2347a6;color:#fffaf0;font:600 clamp(19px,2.8vh,27px) var(--display);text-align:center}
+@keyframes letters{50%{transform:translateY(-7px)}}
+@keyframes rise{0%{transform:translateY(30vh);opacity:0}}
+@keyframes flame{0%{transform:scale(.95,.92) rotate(-3deg)}100%{transform:scale(1.03,1.07) rotate(3deg)}}
+@keyframes smoke{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-26px)}}
+@keyframes unfold{0%{transform:perspective(900px) rotateX(-50deg) translateY(-30px);opacity:0}}
+@media(max-width:760px){.blessers{max-width:100%}.balloon{width:min(19vw,11vh)}.blesser b{font-size:14px;padding-inline:8px}.parade{gap:6px 10px;padding:8px 10px}.parade li{font-size:13px}.parade .avatar{width:38px}}
+@media(max-height:560px) and (min-width:761px){
+ .name-art,.finale-wishes .name-art,.finale-candles .name-art,.finale-song .name-art{font-size:34px}.finale-cake,.finale-cake svg{min-height:0}
+ .parade{padding:5px 14px;gap:2px 14px;flex-wrap:nowrap}.parade li{font-size:12px;line-height:1.1;text-align:center}.parade .avatar{width:34px}.lyrics{padding:6px 30px;font-size:16px;line-height:1.35}
+ .letter{padding:14px 28px;gap:4px;font-size:15px;line-height:1.4}.blessers{gap:4px 14px}.balloon{width:54px}.blesser{gap:6px}.blesser b{font-size:12px}.group-photo{font-size:15px}.letter-wrap{gap:6px}
+}

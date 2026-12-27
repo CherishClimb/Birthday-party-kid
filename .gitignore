@@ -1,0 +1,15 @@
+node_modules/
+dist/
+test-results/
+*.log
+audio-source/
+_backup-v0.4/
+public/art/
+.audio-transfer.json
+.DS_Store
+
+# Stays on the family computer
+PLAN.md
+DANCE-GAME.md
+scripts/save-generated-audio.py
+src/fonts/wenkai.woff2

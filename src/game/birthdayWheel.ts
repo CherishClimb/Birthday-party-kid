@@ -1,0 +1,73 @@
+import type { Age,Bi } from './session.ts';
+interface Task {label:Bi;text:Bi;group:Bi;seated:Bi;icon:string;}
+const groups:Bi[]=[
+ ['Alle schicken ein Herz. Eine Umarmung nur, wenn beide möchten; eine Luftumarmung ist genauso schön.','大家一起送爱心。双方愿意就抱一抱，隔空抱抱也一样温暖。'],
+ ['Alle machen die gewählte Grimasse. Ein Erwachsener darf mit dem eigenen Handy ein Foto machen, wenn alle möchten.','大家跟着做表情。都愿意的话，请大人用自己的手机拍一张。'],
+ ['Ein Erwachsener reicht einen großen, sauberen Löffel. Alle antworten mit einem freundlichen „Jaaa!“.','大人递来一把干净的大饭勺。说完祝福，大家一起开心地回应“好呀！”'],
+ ['Alle tanzen die Bewegung auf der Stelle mit. Kleine dürfen nur die Hände mitbewegen.','大家原地跟着跳，小宝宝只动小手也可以。'],
+ ['Wir senden alle gleichzeitig ein Handherz zum Geburtstagskind.','大家同时比个小爱心，送给小寿星。'],
+ ['Jede Person malt das Geschenk mit den Händen in die Luft.','大家一起用小手，在空中画出这份礼物。'],
+ ['Alle zeigen die Farbe oder machen sie mit einem passenden Gegenstand sichtbar. Zeigen zählt.','大家找一找这种颜色，指一指就算。'],
+ ['Alle machen die gewählte Einhornpose. Niemand muss allein vor die Gruppe.','全体一起摆独角兽姿势，不用一个人站到大家面前。'],
+ ['Alle sagen gemeinsam das nette Wort oder winken freundlich.','大家一起说出这个温暖的词，也可以轻轻挥手。'],
+ ['Alle rühren mit. Unsere unsichtbare Torte wird riesengroß.','大家一起搅拌，想象中的生日蛋糕变得超大！'],
+ ['Große und Kleine machen die beiden Bewegungen gemeinsam.','大人小朋友一起，完成这两个动作。'],
+ ['Alle pusten sanft oder lassen die Hände wie Sterne funkeln.','大家轻轻吹一吹，或者用小手变出闪闪星光。'],
+];
+const labels:{a:Bi;b:Bi;c:Bi;icon:string}[]=[
+ {a:['Luftkuss','飞吻抱抱'],b:['Geburtstagshug','生日抱抱'],c:['Herzensmoment','爱心传递'],icon:'🤗'},
+ {a:['Quatschgesicht','搞怪表情'],b:['Foto-Regie','合影小导演'],c:['Einhornfoto','独角兽合影'],icon:'😜'},
+ {a:['Ein Wunschwort','一个祝福词'],b:['Löffel-Mikro','饭勺话筒'],c:['Mit zehn Jahren…','十岁的祝福'],icon:'🎤'},
+ {a:['Wackeltanz','扭扭小舞步'],b:['Tanzchef','我来领舞'],c:['Unser Tanz','编一小段舞'],icon:'💃'},
+ {a:['Handherz','小手爱心'],b:['Herzen sammeln','收集爱心'],c:['Herzenswunsch','暖暖心愿'],icon:'💗'},
+ {a:['Riesengeschenk','大大礼物'],b:['Zaubergeschenk','魔法礼物'],c:['Zukunftsgeschenk','未来的礼物'],icon:'🎁'},
+ {a:['Farbe zeigen','指指颜色'],b:['Lieblingsfarbe','选个喜欢的颜色'],c:['Farbenzauber','彩虹祝福'],icon:'🌈'},
+ {a:['Einhornhorn','小小独角'],b:['Lustige Pose','搞笑姿势'],c:['Gruppenpose','导演全家福'],icon:'🦄'},
+ {a:['Hallo, du!','温柔招招手'],b:['Nettes Wort','说句暖暖话'],c:['Das mag ich…','我喜欢你的…'],icon:'👋'},
+ {a:['Torte rühren','搅搅大蛋糕'],b:['Zaubertorte','魔法蛋糕'],c:['Torten-Erfinder','蛋糕发明家'],icon:'🎂'},
+ {a:['Klatsch & wink','拍拍手挥挥手'],b:['Zwei Bewegungen','两个动作'],c:['Tanz-Team','双人领舞'],icon:'👏'},
+ {a:['Zauberpusten','吹吹魔法'],b:['Wunschkerze','生日许愿'],c:['Ein Wunsch für dich','送你一个愿望'],icon:'🕯️'},
+];
+const two:Bi[]=[
+ ['Schick dem Geburtstagskind einen Luftkuss oder eine Luftumarmung. Ein Erwachsener macht mit.','给小寿星一个飞吻或隔空抱抱，大人陪你一起做。'],
+ ['Mach ein lustiges Gesicht. Alle machen dich nach!','做一个搞笑表情，大家一起学你！'],
+ ['Sag ein schönes Wort, zum Beispiel „Lachen“. Oder zeige ein Herz. Ein Erwachsener sagt den Wunsch dazu.','说一个喜欢的词，比如“笑笑”；或者指个爱心，大人帮你把祝福接下去。'],
+ ['Wackle mit den Händen oder dem Po. Wir tanzen alle mit dir.','扭扭小手或者小屁股，我们全都跟你一起跳。'],
+ ['Forme mit Hilfe ein kleines Herz oder winke dem Geburtstagskind zu.','和大人一起比一个小爱心，或者向小寿星挥挥手。'],
+ ['Zeige mit den Armen ein riesiges Geschenk. Was wohl darin steckt?','用手比一个大大的礼物盒，里面会是什么呢？'],
+ ['Zeige auf eine Farbe, die du magst. Alle suchen sie mit dir.','指一个你喜欢的颜色，大家一起找。'],
+ ['Mach mit einem Finger ein kleines Einhornhorn. Alle machen mit.','用一根小手指，比一个独角兽的小角。'],
+ ['Winke dem Geburtstagskind zu. Ein Lächeln ist auch ein Geburtstagsgruß.','向小寿星轻轻挥挥手，一个微笑也是生日祝福。'],
+ ['Rühre eine riesige unsichtbare Geburtstagstorte. Alle helfen!','搅拌一个想象中的超大生日蛋糕，大家帮忙！'],
+ ['Einmal klatschen, einmal winken. Alle machen mit.','拍一下手，再挥挥手，大家一起做。'],
+ ['Puste sanft auf eine unsichtbare Kerze oder wackle mit den Fingern.','轻轻吹一根想象的蜡烛，或者动动手指变魔法。'],
+];
+const four:Bi[]=[
+ ['Möchtest du dem Geburtstagskind eine Umarmung schenken? Frag kurz. Eine Luftumarmung geht genauso.','想给小寿星一个大拥抱吗？先问问她愿不愿意，也可以隔空抱抱。'],
+ ['Wähle die lustigste Grimasse für unser Geburtstagsfoto. Alle machen sie nach.','选一个最夸张的表情，当一次生日合影小导演。'],
+ ['Nimm den Löffel als Mikrofon: „Ich wünsche dir ganz viel …“ Du darfst ein einziges Wort ergänzen.','拿饭勺当话筒：“祝你有好多好多……”接一个词就可以。'],
+ ['Erfinde einen lustigen Einhornschritt. Alle tanzen ihn mit dir.','发明一个搞笑独角兽舞步，大家一起跟你跳。'],
+ ['Sammle mit den Armen unsichtbare Herzen und schicke sie zum Geburtstagskind.','张开双手，收集想象的小爱心，送给小寿星。'],
+ ['Was würdest du dem Einhorn schenken? Male es mit den Händen vor.','你想送独角兽什么礼物？用双手比出来。'],
+ ['Wähle eine Geburtstagsfarbe. Alle zeigen auf etwas in dieser Farbe.','选一个生日颜色，大家指一指同样颜色的东西。'],
+ ['Zeige eine lustige Einhornpose für unser Gruppenfoto.','设计一个搞笑独角兽姿势，大家合影时一起摆。'],
+ ['Sag dem Geburtstagskind etwas Liebes. Ein kurzes „Ich spiele gern mit dir“ reicht.','对小寿星说一句暖暖的话，比如“我喜欢和你一起玩”。'],
+ ['Welche lustige Zutat kommt in unsere Zaubertorte? Alle rühren sie hinein.','魔法蛋糕里要加什么搞笑配料？大家一起搅进去。'],
+ ['Wähle zwei Bewegungen: klatschen, wackeln oder winken. Wir tanzen beides zusammen.','选两个动作：拍拍、扭扭、挥挥手，大家把它们串起来。'],
+ ['Schicke einen Geburtstagswunsch mit einer großen Pustebewegung los.','做一个大大的呼呼动作，把生日祝福吹出去。'],
+];
+const six:Bi[]=[
+ ['Erfinde eine kleine Umarmungswelle für alle. Das Geburtstagskind entscheidet: echte Umarmung oder Luftumarmung.','带大家完成一波温柔的抱抱传递，小寿星选真正抱抱还是隔空抱抱。'],
+ ['Du führst Regie: Welche übertriebene Grimasse machen alle auf dem Geburtstagsfoto?','你当导演，安排全体做一个超级夸张的表情，拍生日合影。'],
+ ['Löffel-Mikro an! „Ich wünsche dir, dass du mit zehn Jahren …“ Erfinde einen lieben oder lustigen Wunsch.','饭勺话筒准备！“祝你十岁的时候能……”说一个温暖或搞笑的心愿。'],
+ ['Verbinde zwei Quatschbewegungen zu einem kleinen Einhorntanz. Alle machen mit!','把两个搞笑动作编成一小段独角兽舞，带大家一起跳！'],
+ ['Was macht dem Geburtstagskind Freude? Erfinde dafür einen Herzenswunsch.','想一想，什么会让小寿星开心？送她一个暖暖的心愿。'],
+ ['Erfinde ein Zukunftsgeschenk: Was könnte dem Geburtstagskind mit zehn Jahren Freude machen?','发明一份未来礼物：小寿星十岁时，可能会喜欢什么？'],
+ ['Wähle eine Farbe und schenke ihr einen Wunsch: „Blau für …“ Alle suchen diese Farbe.','选一种颜色，配一句祝福：“蓝色代表……”大家一起找这个颜色。'],
+ ['Entwirf eine Gruppenpose: Große Einhörner hinten, kleine vorn — alle dürfen bequem stehen oder sitzen.','设计一张独角兽全家福：大独角兽在后，小独角兽在前，站着坐着都可以。'],
+ ['Ergänze: „Ich mag an dir, dass …“ Ein einfacher, ehrlicher Satz ist wunderbar.','接一句：“我喜欢你，因为……”简单真诚就很美好。'],
+ ['Erfinde einen Namen und eine lustige Zutat für unsere Einhorn-Geburtstagstorte.','给独角兽生日蛋糕起一个名字，再发明一种搞笑配料。'],
+ ['Such dir freiwillig einen zweiten Tanzchef. Ihr macht abwechselnd je eine Bewegung vor.','邀请一位愿意的搭档，一人出一个动作，轮流带大家跳。'],
+ ['Erfinde einen Wunsch für das nächste Lebensjahr. Alle schicken ihn mit Glitzerfingern auf die Reise.','送上一个新一岁的愿望，大家用闪闪手指一起送出去。'],
+];
+export function wheelTasksFor(age:Age):Task[]{return labels.map((x,i)=>({label:age===2?x.a:age===4?x.b:x.c,text:(age===2?two:age===4?four:six)[i]!,group:groups[i]!,seated:groups[i]!,icon:x.icon}));}
