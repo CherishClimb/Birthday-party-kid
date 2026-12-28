@@ -3,7 +3,7 @@ import {SPELLS,newPet,activeCue,advance,beginRun,dealSpells,dances,danceCues,dan
 import {arrive,challengeInfo,challengeList,openChallenge} from '../src/game/challenges.ts';
 import {moveFor,moveNames} from '../src/game/movements.ts';
 import {poseAt} from '../src/game/poses.ts';
-import {CHARMS,VOICES,treats,destinations,spinWheel,taste,soundQuestions,treasures} from '../src/game/content.ts';
+import {CHARMS,VOICES,treats,destinations,spinWheel,taste,soundQuestions,treasures,GRASS} from '../src/game/content.ts';
 import {place,restoreCake,settle,withCandles} from '../src/game/cake.ts';
 import {drawTask,wheelTasks} from '../src/game/birthdayWheel.ts';
 import {LANDS} from '../src/world/lands.ts';
@@ -53,6 +53,7 @@ assert.equal(treasures.length,7);for(const key of ['color','animal'])assert.equa
 assert.deepEqual(destinations.map(d=>d.id),['space','sea','dino']);for(const d of destinations){assert.equal(LANDS[d.id].id,d.id);assert.equal(d.scenes.length,7);assert.equal(d.scenes.at(-1).pose,'party','every flight ends with a party');for(const x of d.scenes){assert.ok(x.text.every(Boolean)&&x.seconds>=6&&moveNames[x.move]);assert.ok(fs.existsSync(new URL(`../public/audio/story-${x.pose}.mp3`,import.meta.url)),x.pose+' has its own music');}}
 for(const track of ['freeze','mirror','feed'])assert.ok(fs.existsSync(new URL(`../public/audio/${track}.mp3`,import.meta.url)));
 assert.equal(new Set(treats.map(f=>f.mane)).size,5);assert.ok(CHARMS.length>=4);
+{let p=taste(newPet(1),treats.find(b=>b.does==='round'));const mane=p.mane;p=taste(p,GRASS);assert.equal(p.shape,'','grass undoes the biscuit');assert.equal(p.mane,mane);p=taste(p,GRASS);assert.equal(p.shape,'slim');assert.equal(restore(JSON.stringify({...startAdventure(['snack']),herd:{a:p}})).herd.a.shape,'slim');assert.equal(taste(p,treats.find(b=>b.does==='round')).shape,'round');}
 {let p=newPet(1);const eat=d=>{p=taste(p,treats.find(b=>b.does===d));};for(let i=0;i<4;i++)eat('grow');assert.equal(p.size,2);eat('round');assert.equal(p.shape,'round');for(let i=0;i<9;i++)eat('shrink');assert.equal(p.size,-2);assert.equal(p.shape,'round');assert.equal(p.mane,'violet');eat('fly');assert.equal(p.shape,'fly');eat('spin');assert.equal(p.shape,'');}
 for(let n=0;n<12;n++){const spun=spinWheel({...empty(),screen:'wheel'},(n+.2)/12);assert.equal(spun.wheel.task,n);assert.equal(Math.floor(((360-spun.wheel.angle%360)%360)/30),n);assert.equal(spinWheel(spun,.99),spun);assert.equal(restore(JSON.stringify(spun)).wheel.spinning,false);}
 assert.equal(wheelTasks.length,12);for(const x of wheelTasks)assert.ok(x.text.every(Boolean)&&(!['figures','pairs'].includes(x.show)||x.move in moveNames));

@@ -15,7 +15,7 @@ npm run build
 npm run preview -- --port 4174       # the finished version: http://127.0.0.1:4174/
 ```
 
-After one full load the finished version also works offline. Names, ages and progress stay on the device; there is no account, camera or microphone. "Read aloud" only uses voices installed on the device.
+After one full load the finished version also works offline. Names, ages and progress stay on the device; there is no account, camera or microphone. The speech bubble at the top switches all explanations (text and voice) off and on during a game. "Read aloud" only uses voices installed on the device.
 
 ## How a game is built
 
@@ -27,7 +27,7 @@ Stars are given by the host: for a right answer, for joining in, or at any momen
 | --- | --- |
 | What do I hear? | a clear animal call and three or four animals; a wrong one answers with its own voice and costs one of three stars; then everybody calls and moves like the right one |
 | Freeze dance | music on: become a frog, a robot, a butterfly … music off: nobody moves |
-| My unicorn | every child picks a unicorn, feeds it super fruit (bigger, smaller, round, somersault, flying; each one also colours mane and tail), adds one ornament; it carries the child's name and becomes their portrait in the whole game |
+| My unicorn | every child picks a unicorn, feeds it super fruit (bigger, smaller, round, somersault, flying; each one also colours mane and tail), adds one ornament; grass makes a round one slim again and an arrow takes back the last step; it carries the child's name and becomes their portrait in the whole game |
 | Magic mirror | mum and little one, friend and friend: the one with the star leads, then they swap; five stamps, five high fives, a hug |
 | Colour hunt | find something in that colour in the room; each colour lights a band of the rainbow |
 | Story flight | space, sea or dinosaurs; seven scenes to dance, each with its own music |

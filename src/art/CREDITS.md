@@ -10,4 +10,4 @@ Public domain or CC0, cut out and repainted for this game.
 | muffin.webp | https://commons.wikimedia.org/wiki/File:Dunkin-Donuts-Corn-Muffin.jpg (public domain, new paper cup) |
 | biscuit.webp | https://commons.wikimedia.org/wiki/File:Chocolate_Chip_Cookie_squashed_Together.jpg (CC0) |
 | butterfly.webp | outline after a plate in "Insects affecting the orange" (1885), no known restrictions; newly coloured |
-| star.webp, blueberry.webp, pear.webp, cranberry.webp, raisin.webp, leaf.webp, bow.webp, crystal.webp | drawn for this game |
+| star.webp, blueberry.webp, pear.webp, cranberry.webp, raisin.webp, leaf.webp, bow.webp, crystal.webp, grass.webp, wing.webp | drawn for this game |

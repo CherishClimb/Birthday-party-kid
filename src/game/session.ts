@@ -48,8 +48,8 @@ export type Screen='home'|'run'|'play'|'finale'|'sound'|'hunt'|'wheel'|'craft'|'
 export const DEFAULT_PROGRAM:Challenge[]=['sound','leaders','snack','partners','hunt','ride','wheel'];
 export const ALL_CHALLENGES:Challenge[]=['sound','leaders','snack','partners','hunt','ride','wheel','craft'];
 export const PAUSABLE:readonly Screen[]=['run','play','wheel','hunt','sound','craft','snack','ride'];
-/** The unicorn a child has fed: which one, the colour of its mane, what it wears, and what the super fruit did: size from -2 to 2, round or flying. */
-export interface Pet{look:number;mane:string;charm:string;size:number;shape:''|'round'|'fly';}
+/** The unicorn a child has fed: which one, the colour of its mane, what it wears, and what the super fruit did: size from -2 to 2, round, slim or flying. */
+export interface Pet{look:number;mane:string;charm:string;size:number;shape:''|'round'|'slim'|'fly';}
 export const newPet=(look:number):Pet=>({look,mane:'',charm:'',size:0,shape:''});
 export interface Wheel{angle:number;from:number;task:number|null;spinning:boolean;left:number;turn:number;owner:string|null;done:boolean;}
 export interface Session{
@@ -104,7 +104,7 @@ export function advance(s:Session):Session{
 export const SAVE='einhorn-party:session:v4';
 const icons=(v:unknown):string[]=>Array.isArray(v)?v.filter((x:unknown):x is string=>typeof x==='string'&&/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}]\uFE0F?$/u.test(x)).slice(0,20):[];
 const count=(v:unknown,max:number)=>Number.isInteger(v)&&Number(v)>=0&&Number(v)<=max;
-const pets=(v:unknown):Record<string,Pet>=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v as Record<string,Pet>).filter(([,p])=>p&&count(p.look,30)&&typeof p.mane==='string'&&/^[a-z]{0,10}$/.test(p.mane)&&(p.charm===''||icons([p.charm]).length===1)).map(([id,p])=>[id,{look:p.look,mane:p.mane,charm:p.charm,size:Number.isInteger(p.size)?Math.max(-2,Math.min(2,p.size)):0,shape:p.shape==='round'||p.shape==='fly'?p.shape:''}])):{};
+const pets=(v:unknown):Record<string,Pet>=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v as Record<string,Pet>).filter(([,p])=>p&&count(p.look,30)&&typeof p.mane==='string'&&/^[a-z]{0,10}$/.test(p.mane)&&(p.charm===''||icons([p.charm]).length===1)).map(([id,p])=>[id,{look:p.look,mane:p.mane,charm:p.charm,size:Number.isInteger(p.size)?Math.max(-2,Math.min(2,p.size)):0,shape:p.shape==='round'||p.shape==='slim'||p.shape==='fly'?p.shape:''}])):{};
 export function restore(raw:string|null):Session{
  try{
   const s=JSON.parse(raw??'null');

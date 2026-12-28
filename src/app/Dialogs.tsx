@@ -60,9 +60,11 @@ export function HowTo(){
 
 export function SettingsPanel({opts,setOpts,music,inGame,onGuests,onCastle,onHome}:{opts:Settings;setOpts:SetOpts;music:{testing:boolean;setTesting:(v:boolean)=>void;choose:(f:File|undefined)=>void;fileName:string};inGame:boolean;onGuests:()=>void;onCastle:()=>void;onHome:()=>void}){
  const {l}=useLang();
- const toggle=(key:'bilingual'|'short'|'reduced'|'seated'|'shy',label:string)=><label className="toggle"><input type="checkbox" checked={opts[key]} onChange={e=>setOpts(old=>({...old,[key]:e.target.checked}))}/><span/>{label}</label>;
+ const toggle=(key:'bilingual'|'explain'|'aloud'|'short'|'reduced'|'seated'|'shy',label:string)=><label className="toggle"><input type="checkbox" checked={opts[key]} onChange={e=>setOpts(old=>({...old,[key]:e.target.checked}))}/><span/>{label}</label>;
  return <div className="settings">
   <label className="field">{l('Sprache','语言')}<select value={opts.zh?'zh':'de'} onChange={e=>setOpts(old=>({...old,zh:e.target.value==='zh'}))}><option value="de">Deutsch</option><option value="zh">中文</option></select></label>
+  {toggle('explain',l('Erklärungen im Spiel','游戏里显示说明'))}
+  {opts.explain&&toggle('aloud',l('Erklärungen vorlesen','把说明读出来'))}
   {toggle('bilingual',l('Beide Sprachen zeigen','同时显示中德双语'))}
   <button className="btn soft" onClick={onGuests}>{l('Gäste & Geburtstagskind','客人和小寿星')}</button>
   {toggle('shy',l('Geburtstagskind ist schüchtern','小寿星有点害羞'))}

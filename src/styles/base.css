@@ -124,7 +124,7 @@ button.chip{transition:transform .2s var(--ease)}button.chip:hover{transform:tra
  .topbar{flex-wrap:wrap;align-content:start;justify-content:flex-end;gap:6px 6px;padding:8px 10px 0}
  .trail{order:3;flex:1 0 calc(100% - 50px);height:42px;margin:0 24px}
  .trail-stop{width:27px;height:27px;font-size:18px}.trail-hero{width:38px;top:2px}
- .tools{gap:6px}.tool{width:42px}.star-bank{height:42px;padding-inline:12px}.bank{margin-right:auto}.bank-panel{right:auto;left:0}
+ .tools{gap:5px}.tool{width:min(42px,10.2vw)}.star-bank{height:42px;padding-inline:12px}.bank{margin-right:auto}.bank-panel{right:auto;left:0}
  .roster-row{grid-template-columns:48px 1fr auto;row-gap:6px}
  .field{grid-template-columns:1fr}
 }

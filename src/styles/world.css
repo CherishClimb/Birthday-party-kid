@@ -44,7 +44,8 @@
 .hero-touch{display:block;width:100%;animation:hover 7s ease-in-out infinite}
 .hero-home .hero-touch{animation-duration:8s}
 .unicorn{position:relative;display:block;aspect-ratio:1100/548;pointer-events:none}
-.unicorn canvas{position:absolute;left:-8.14%;top:-8.14%;width:116.28%;height:116.28%}.unicorn>img{width:100%}
+.unicorn canvas{position:absolute;left:-8.14%;top:-8.14%;width:116.28%;height:116.28%}.unicorn>img{width:100%}.unicorn>.hero-wing{position:absolute;left:32.9%;top:12.1%;width:19.4%;transform-origin:92.7% 78.6%;animation:flap 2.6s ease-in-out infinite alternate}.unicorn>.hero-wing.beating{animation:beat .46s ease-in-out infinite alternate}
+@keyframes flap{from{transform:rotate(-5deg)}to{transform:rotate(6deg) scale(1.03)}}@keyframes beat{from{transform:rotate(-26deg) scale(1,.9)}to{transform:rotate(15deg) scale(1.05)}}
 .horn-light{position:absolute;left:92%;top:18%;width:22%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#fff6d8cc,#ffe0a055 40%,transparent);animation:twinkle 3.4s ease-in-out infinite}
 .glad .horn-light{scale:2.3;transition:scale .5s var(--ease)}
 

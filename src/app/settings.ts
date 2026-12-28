@@ -1,6 +1,6 @@
 import {ALL_CHALLENGES,DEFAULT_PROGRAM,validPeople,type Challenge,type Person} from '../game/session';
 
-export interface Settings{zh:boolean;bilingual:boolean;muted:boolean;volume:number;reduced:boolean;seated:boolean;name:string;people:Person[];birthdayId:string;shy:boolean;short:boolean;program:Challenge[];}
+export interface Settings{zh:boolean;bilingual:boolean;explain:boolean;aloud:boolean;muted:boolean;volume:number;reduced:boolean;seated:boolean;name:string;people:Person[];birthdayId:string;shy:boolean;short:boolean;program:Challenge[];}
 /** Same key as version 0.4, so the guest list survives the redesign. */
 export const SETTINGS='einhorn-party:settings:v3';
 /** Two four-year-olds (one of them the birthday girl), two six-year-olds, three two-year-olds with their mums. */
@@ -13,7 +13,7 @@ export function initialSettings():Settings{
  const chosen=Array.isArray(saved.program)&&!OLD_DEFAULTS.includes(saved.program.join())?saved.program.filter(id=>ALL_CHALLENGES.includes(id)):[];
  const program=chosen.length?chosen:[...DEFAULT_PROGRAM];
  return {
-  zh:typeof saved.zh==='boolean'?saved.zh:true,bilingual:saved.bilingual!==false,muted:saved.muted===true,
+  zh:typeof saved.zh==='boolean'?saved.zh:true,bilingual:saved.bilingual!==false,explain:saved.explain!==false,aloud:saved.aloud!==false,muted:saved.muted===true,
   volume:typeof saved.volume==='number'?Math.max(0,Math.min(1,saved.volume)):.7,
   reduced:typeof saved.reduced==='boolean'?saved.reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
   seated:saved.seated===true,name:typeof saved.name==='string'?saved.name.slice(0,24):'',

@@ -64,5 +64,5 @@ export function PaintedUnicorn({running,crown,still}:{running:boolean;crown:bool
   }).catch(()=>{if(!gone)setPlain(true);});
   return()=>{gone=true;cancelAnimationFrame(raf);};
  },[crown]);
- return <span className="unicorn">{plain?<img src={art('unicorn')} alt=""/>:<canvas ref={ref} key={String(crown)}/>}<i className="horn-light"/></span>;
+ return <span className="unicorn">{plain?<img src={art('unicorn')} alt=""/>:<canvas ref={ref} key={String(crown)}/>}<img className={`hero-wing ${running&&!still?'beating':''}`} src={art('wing')} alt="" draggable={false}/><i className="horn-light"/></span>;
 }

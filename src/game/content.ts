@@ -60,14 +60,16 @@ export const destinations:Destination[]=[
 ];
 
 /** Super fruit: each one colours mane and tail and does something to the unicorn. */
-export interface Fruit{icon:string;mane:string;name:Bi;text:Bi;does:'grow'|'shrink'|'round'|'spin'|'fly';}
+export interface Fruit{icon:string;mane:string;name:Bi;text:Bi;does:'grow'|'shrink'|'round'|'slim'|'spin'|'fly';}
 export const treats:readonly Fruit[]=[
  {icon:'🍪',mane:'amber',does:'round',name:['Kugel-Keks','圆滚滚饼干'],text:['Kugelrund!','圆滚滚！']},{icon:'🫐',mane:'violet',does:'shrink',name:['Zwergen-Beere','变小浆果'],text:['Klein!','变小！']},
  {icon:'🍒',mane:'rainbow',does:'spin',name:['Wirbel-Kirsche','转圈圈樱桃'],text:['Purzelbaum!','翻跟头！']},{icon:'🍌',mane:'gold',does:'fly',name:['Flug-Banane','飞飞香蕉'],text:['Fliegen!','飞起来！']},
  {icon:'🧁',mane:'rose',does:'grow',name:['Riesen-Muffin','变大松饼'],text:['Groß!','变大！']},
 ];
+/** Too many biscuits? Grass makes a round unicorn normal again and a normal one slim; the mane keeps its colour. */
+export const GRASS:Fruit={icon:'grass',mane:'',does:'slim',name:['Frisches Gras','青草'],text:['Federleicht!','轻飘飘！']};
 export function taste(pet:Pet,f:Fruit):Pet{
- return {...pet,mane:f.mane,size:Math.max(-2,Math.min(2,pet.size+(f.does==='grow'?1:f.does==='shrink'?-1:0))),shape:f.does==='round'?'round':f.does==='fly'?'fly':f.does==='spin'?'':pet.shape};
+ return {...pet,mane:f.mane||pet.mane,size:Math.max(-2,Math.min(2,pet.size+(f.does==='grow'?1:f.does==='shrink'?-1:0))),shape:f.does==='round'?'round':f.does==='slim'?(pet.shape==='round'?'':'slim'):f.does==='fly'?'fly':f.does==='spin'?'':pet.shape};
 }
 export const CHARMS=['👑','🌼','🎀','🦋'] as const;
 export function spinWheel(s:Session,random=Math.random()):Session {

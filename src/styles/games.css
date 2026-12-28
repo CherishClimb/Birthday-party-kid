@@ -252,7 +252,7 @@
 .foal i{mask-size:100% 100%;mix-blend-mode:multiply;opacity:.72;animation:dawn .9s}.foal i.breath{opacity:.5}
 .foal-tail{transform-origin:25% 53%;animation:wag 2.2s ease-in-out infinite alternate}.foal-head{transform-origin:60% 55%;animation:nod 3.4s ease-in-out infinite alternate}
 @keyframes wag{0%{transform:rotate(-5deg)}100%{transform:rotate(8deg)}}@keyframes nod{0%{transform:rotate(-1.5deg)}100%{transform:rotate(2deg)}}
-.foal-body{transform-origin:45% 92%;transition:transform 1s cubic-bezier(.3,2.1,.45,.9)}.foal.round .foal-body{transform:scale(1.26,1.13)}
+.foal-body{transform-origin:45% 92%;transition:transform 1s cubic-bezier(.3,2.1,.45,.9)}.foal.round .foal-body{transform:scale(1.36,1.2)}
 .foal.fly .foal-air{animation:fly-foal 2.6s ease-in-out infinite}.foal.fly::before{opacity:.4}
 @keyframes fly-foal{0%,100%{transform:translateY(-5%) rotate(-3deg)}50%{transform:translateY(-13%) rotate(3deg)}}
 .foal b{position:absolute;aspect-ratio:1;translate:-50% -50%;filter:drop-shadow(0 3px 5px #4a1f3ab0);animation:put-on .5s var(--ease) both}.foal b .spirit{position:static;width:100%;height:100%}
@@ -333,3 +333,13 @@
 /* Figures only show; they never catch a finger, and the button always lies on top. */
 .figures,.figures *{pointer-events:none}.game-foot{position:relative;z-index:5}
 @media(max-height:560px) and (orientation:landscape){.dance-game:has(.go) .pairs{padding-right:78px}.dance-partners:has(.go) .game-stage{--h:min(100cqh,25cqw)}}
+/* Under the biscuit lies fresh grass; the arrow takes the last bite or decoration back. */
+.second-row{display:flex;align-items:center;justify-content:space-between;gap:clamp(6px,1.4vw,20px);width:100%}.fruit.grass{width:min(11.5vh,15vw)}
+.undo{position:absolute;z-index:4;left:max(1vw,calc(50% - 46vh));bottom:1vh;width:clamp(54px,9vh,88px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;color:var(--rose-deep);background:var(--paper);border:1px solid #dcb487;box-shadow:0 6px 18px #4a1f3a59}.undo .icon{width:58%;height:58%}.undo:active{scale:.88}
+.foal.slim .foal-body{transform:scale(.8,.95);transform-origin:62% 92%}.foal-tail{transition:translate 1s var(--ease)}.foal.slim .foal-tail{translate:7%}.foal.round .foal-tail{translate:-5%}
+.tool.explain.off{opacity:.72;color:#8d7480}
+@media(orientation:portrait){.second-row{gap:5px}.fruit.grass{width:14.5vw}.charms .tray-item{width:min(11.6vw,60px)}.charms{gap:5px}.charms .go{width:min(16vw,84px);margin-left:3px}}
+@media(max-height:560px) and (orientation:landscape){.second-row{width:auto;gap:8px}.fruit.grass{width:15vh}.undo{left:62px;width:50px}}
+@media(max-width:760px) and (orientation:landscape){.fruit,.fruit.grass{width:7.6vw!important}.second-row{gap:4px}.charms .go{margin-left:0}}
+.foal .foal-wing{inset:auto;left:15.8%;top:28.6%;width:36%;height:auto;transform-origin:92.7% 78.6%;animation:foal-flap 1.7s ease-in-out infinite alternate}.foal.fly .foal-wing{animation:foal-beat .3s ease-in-out infinite alternate}
+@keyframes foal-flap{from{transform:rotate(1deg)}to{transform:rotate(12deg) scale(1.03)}}@keyframes foal-beat{from{transform:rotate(-22deg) scale(1,.9)}to{transform:rotate(24deg) scale(1.06)}}

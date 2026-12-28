@@ -21,10 +21,12 @@ export function GameShell({title,step,steps,children,say,actions,className=''}:{
  </main>;
 }
 
-/** A word or two in very large letters, spoken aloud where the device has a voice. Everything else is shown, not told. */
-export function Shout({text,muted=true,quiet=false}:{text:Bi;muted?:boolean;quiet?:boolean}){
- const {t,other,zh,bilingual}=useLang();const line=t(text),second=bilingual&&other(text)!==line?other(text):'';
- useEffect(()=>{if(!muted&&!quiet)speak([{text:line,zh},...(second?[{text:second,zh:!zh}]:[])]);},[line,second,muted]);
+/** A word or two in very large letters, spoken aloud where the device has a voice. Everything else is shown, not told.
+ *  The host can switch these explanations off at any time; `keep` marks names and wishes, which stay. */
+export function Shout({text,muted=true,quiet=false,keep=false}:{text:Bi;muted?:boolean;quiet?:boolean;keep?:boolean}){
+ const {t,other,zh,bilingual,explain,aloud}=useLang(),says=explain&&aloud&&!muted;const line=t(text),second=bilingual&&other(text)!==line?other(text):'';
+ useEffect(()=>{if(says&&!quiet)speak([{text:line,zh},...(second?[{text:second,zh:!zh}]:[])]);},[line,second,says]);
+ if(!explain&&!keep)return null;
  return <p className="shout" key={line} aria-live="polite"><b>{line}</b>{second&&<small lang={zh?'de':'zh-CN'}>{second}</small>}</p>;
 }
 /** Counts along with the music: one picture lights up for every clap, stamp or jump. */

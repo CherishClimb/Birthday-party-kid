@@ -15,6 +15,7 @@ import {SnackGame} from '../games/SnackGame';
 import {WheelGame} from '../games/WheelGame';
 import {RideGame} from '../games/RideGame';
 import {DanceGame,type Mood} from '../games/DanceGame';
+import {hush} from '../audio/speech';
 import {band,type Track} from '../audio/band';
 import {Herd} from '../world/Foal';
 import {Finale} from '../finale/Finale';
@@ -49,13 +50,14 @@ export function App(){
  const [land,setLand]=useState<LandId>(()=>s.screen==='finale'?'finale':s.currentChallenge??'home');
  const [landmark,setLandmark]=useState<'leaving'|'away'|'coming'|'here'>(s.screen==='run'?'away':'here');
  const dialog=useRef<HTMLDialogElement>(null),pausedBefore=useRef(false);
- const lang=useMemo(()=>makeLang(opts.zh,opts.bilingual),[opts.zh,opts.bilingual]);const {l,t}=lang;
+ const lang=useMemo(()=>makeLang(opts.zh,opts.bilingual,opts.explain,opts.aloud),[opts.zh,opts.bilingual,opts.explain,opts.aloud]);const {l,t}=lang;
  const playing=PAUSABLE.includes(s.screen),frozen=s.paused||modal!==null;
  const tune=score(s,finaleMusic,mood);
  const music=useMusic({track:tune.track,level:frozen&&s.screen!=='finale'?0:tune.level,volume:opts.volume,muted:opts.muted});
 
  useEffect(()=>{registerSW({onOfflineReady(){setOffline(true);}});},[]);
  useEffect(()=>save(SAVE,s),[s]);
+ useEffect(()=>{if(opts.muted||!opts.explain||!opts.aloud||frozen)hush();},[opts.muted,opts.explain,opts.aloud,frozen]);
  // Loops are fetched during the flight before they are needed, so the music starts on time.
  useEffect(()=>{if(s.screen==='home'||s.screen==='finale')return;const next=s.screen==='run'?s.playlist[s.runTo]:s.currentChallenge;band.preload(next==='ride'?['story-gallop','story-up','story-dodge','story-drift','story-sneak','story-still','story-party']:next==='leaders'?['freeze']:next==='partners'?['mirror']:next==='hunt'?['story-gallop']:next==='snack'||next==='craft'?['feed']:s.screen==='play'?['freeze','mirror']:[]);},[s.screen,s.runTo]);
  useEffect(()=>{save(SETTINGS,opts);document.documentElement.lang=opts.zh?'zh-CN':'de';document.title=l('Einhorn-Abenteuer · Geburtstagsfest','独角兽大冒险生日会');},[opts]);
@@ -95,6 +97,7 @@ export function App(){
    <div className="tools">
     {playing&&<button className="tool" aria-label={l('Pause','暂停')} onClick={()=>setS(old=>({...old,paused:true}))}><Icon name="pause"/></button>}
     {s.adventure&&<button className="tool" aria-label={l('Karte','地图')} onClick={()=>open('map')}><Icon name="map"/></button>}
+    {s.screen!=='home'&&<button className={`tool explain ${opts.explain?'':'off'}`} aria-pressed={opts.explain} aria-label={opts.explain?l('Erklärung ausschalten','关闭说明'):l('Erklärung einschalten','打开说明')} onClick={()=>setOpts(old=>({...old,explain:!old.explain}))}><Icon name={opts.explain?'bubble':'nobubble'}/></button>}
     <button className="tool text" aria-label={l('Zu Chinesisch wechseln','切换到德语')} onClick={()=>setOpts(old=>({...old,zh:!old.zh}))}>{opts.zh?'DE':'中'}</button>
     <button className="tool" aria-pressed={opts.muted} aria-label={opts.muted?l('Ton einschalten','打开声音'):l('Ton ausschalten','关闭声音')} onClick={()=>setOpts(old=>({...old,muted:!old.muted}))}><Icon name={opts.muted?'mute':'sound'}/></button>
     <button className="tool" aria-label={l('Einstellungen','家长设置')} onClick={()=>open('settings')}><Icon name="cog"/></button>

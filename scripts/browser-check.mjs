@@ -13,6 +13,7 @@ async function party(settings,size=[1280,800]){const touch=Math.min(...size)<500
   HTMLMediaElement.prototype.play=function(){this.muted=true;return play.call(this);};
  });const p=await context.newPage();p.setDefaultTimeout(35000);const errors=[];
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>m.type()==='error'&&errors.push(m.text()));p.on('response',r=>r.status()>=400&&errors.push(`${r.status()} ${r.url()}`));
+ await p.addInitScript(()=>{window.__rang=0;let was=false;new MutationObserver(()=>{const now=!!document.querySelector('.hollow.playing');if(now&&!was)window.__rang++;was=now;}).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});});
  await p.addInitScript(()=>{window.__music=[];const S=AudioBufferSourceNode.prototype,start=S.start,stop=S.stop;S.start=function(...a){if(this.loop)window.__music.push('on');return start.apply(this,a);};S.stop=function(...a){if(this.loop)window.__music.push('off');return stop.apply(this,a);};});
  await p.addInitScript(v=>{if(!localStorage.getItem('einhorn-party:settings:v3'))localStorage.setItem('einhorn-party:settings:v3',v);},JSON.stringify({people,name:'Mia',birthdayId:'a',muted:false,volume:.01,reduced:false,short:true,...settings}));
  await p.goto(url);await p.evaluate(()=>document.fonts.ready);
@@ -33,8 +34,8 @@ async function party(settings,size=[1280,800]){const touch=Math.min(...size)<500
 const go=(g,name)=>g.tap(g.p.locator(`.go-${name}`));
 const figure=g=>g.p.locator('.dancer').first().evaluate(e=>e.innerHTML);
 const play={
- async sound(g,shot){const total=g.short?3:5;for(let i=0;i<total;i++){
-  await g.p.locator('.hollow.playing').waitFor();if(!i)await shot('cards'); // it starts by itself
+ async sound(g,shot){const total=g.short?3:5;let rang=0;for(let i=0;i<total;i++){
+  await g.p.waitForFunction(n=>window.__rang>n,rang);rang=await g.p.evaluate(()=>window.__rang);if(!i)await shot('cards'); // it starts by itself, even if the test was busy just then
   assert.equal(await g.p.locator('.pic-card').count(),i?4:3);
   if(i===1){await g.tap(g.p.locator('.pic-card[data-answer=false]').first());await g.p.locator('.pic-card.gone').waitFor();assert.equal((await g.state()).revealed,false);}
   await g.p.waitForTimeout(500);await g.tap(g.p.locator('.pic-card[data-answer=true]'));
@@ -50,7 +51,12 @@ const play={
    await g.tap(g.p.locator('.stable button').nth(i%2));await g.p.locator('.charms.asleep').waitFor();
    const big=()=>g.p.locator('.big-foal .foal-size').evaluate(e=>e.getBoundingClientRect().width);await g.p.waitForTimeout(900);const was=await big();
    if(i<2){for(let n=0;n<2;n++){await g.tap(i?'变小浆果':'变大松饼');await g.p.waitForTimeout(2300);}const now=await big();assert.ok(i?now<was*.7:now>was*1.3,`super fruit changes the size (${Math.round(was)} → ${Math.round(now)})`);}
-   else await g.tap(g.p.locator('.fruit').nth(4));await g.p.locator('.charms:not(.asleep)').waitFor();await g.tap(g.p.locator('.charms .tray-item').nth(i%4));await g.p.waitForTimeout(500);if(!i)await shot('dressed');
+   else await g.tap(g.p.locator('.fruit').nth(4));await g.p.locator('.charms:not(.asleep)').waitFor();
+   if(i===2){ // too round: grass helps, and the arrow takes back whatever was done last
+    const foal=k=>g.p.locator('.big-foal .foal'+k),wait=()=>g.p.waitForTimeout(1600);await g.tap('圆滚滚饼干');await wait();assert.equal(await foal('.round').count(),1);await g.tap('青草');await wait();assert.equal(await foal('.round').count(),0);await g.tap('青草');await wait();assert.equal(await foal('.slim').count(),1);
+    await g.tap('退回一步');await g.tap('退回一步');assert.equal(await foal('.round').count(),1,'two steps back it is round again');await g.tap('退回一步');assert.equal(await foal('.round').count(),0);
+   }
+   await g.tap(g.p.locator('.charms .tray-item').nth(i%4));await g.p.waitForTimeout(500);if(!i)await shot('dressed');
    await go(g,'check');await g.p.locator('.name-ribbon').waitFor();if(!i){await g.p.waitForTimeout(700);await shot('named');}
   }
   await g.p.locator('.herd').waitFor();assert.equal(await g.p.locator('.herd figure').count(),kids);assert.equal(Object.keys((await g.state()).herd).length,kids);
@@ -83,7 +89,8 @@ async function journey(program,size,settings={}){
  await g.tap(/出发/);
  for(const id of program){
   await fly(g,wide);
-  await g.tap(/开始玩/);await g.shot(`${tag}-${id}`);{const n=await g.stars('a');await g.tap(g.p.locator('.star-bank'));await g.tap(g.p.locator('.bank-panel li button').nth(1));assert.equal(await g.stars('a'),n+1,'the host gives a star at any time');await g.tap(/收回刚才/);assert.equal(await g.stars('a'),n,'and can take it back');await g.tap(g.p.locator('.star-bank'));await g.p.locator('.bank-panel').waitFor({state:'detached'});await g.tap(g.p.locator('.star-bank'));await g.p.mouse.click(3,(size?.[1]??800)-3);await g.p.locator('.bank-panel').waitFor({state:'detached'});}await play[id](g,n=>g.shot(`${tag}-${id}-${n}`));
+  await g.tap(/开始玩/);await g.shot(`${tag}-${id}`);if(id!=='sound'){await g.tap('关闭说明');await g.p.waitForTimeout(200);assert.equal(await g.p.locator('.shout').count(),0,'explanations can be switched off');await g.shot(`${tag}-${id}-quiet`);await g.tap('打开说明');} // the listening game starts with a short sound that must not be missed
+{const n=await g.stars('a');await g.tap(g.p.locator('.star-bank'));await g.tap(g.p.locator('.bank-panel li button').nth(1));assert.equal(await g.stars('a'),n+1,'the host gives a star at any time');await g.tap(/收回刚才/);assert.equal(await g.stars('a'),n,'and can take it back');await g.tap(g.p.locator('.star-bank'));await g.p.locator('.bank-panel').waitFor({state:'detached'});await g.tap(g.p.locator('.star-bank'));await g.p.mouse.click(3,(size?.[1]??800)-3);await g.p.locator('.bank-panel').waitFor({state:'detached'});}await play[id](g,n=>g.shot(`${tag}-${id}-${n}`));
  }
  await fly(g,wide);await g.until('finale');const s=await g.state();assert.deepEqual(s.completed,program);
  return {...g,tag};
