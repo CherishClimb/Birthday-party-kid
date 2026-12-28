@@ -1,7 +1,7 @@
 import {useEffect,useState,type CSSProperties} from 'react';
-import {activeCue,advance,cueIndex,cueRemaining,danceCues,dances} from '../game/session';
+import {FREEZE,SPELLS,activeCue,advance,cueIndex,cueRemaining,danceCues,dances} from '../game/session';
 import type {Move} from '../game/movements';
-import {GameShell,Go,Shout,StarGivers,recordKey,type GameProps} from '../app/parts';
+import {CountAlong,GameShell,Go,Shout,StarGivers,recordKey,type GameProps} from '../app/parts';
 import {useLang} from '../app/lang';
 import {BEAT,type Track} from '../audio/band';
 import {sfx} from '../audio/sfx';
@@ -38,9 +38,9 @@ export function DanceGame({s,setS,people,seated,reduced,frozen,muted,onMood}:Gam
  const go=()=>setS(advance);
  const icon=demo?(ice?(stopped?'❄️':'🎵'):'🪞'):dancing?cue.icon:null;
  return <GameShell title={t(dance.title)} step={dancing?beat:undefined} steps={dancing?cues.length:undefined} className={`dance-game dance-${dance.id} phase-${s.phase} ${stopped?'is-frozen':''}`}
-  say={demo?<Shout text={ice?(stopped?['STOPP!','停！']:['Tanzen!','跳舞！']):['Mach’s nach!','跟我学！']}/>
+  say={demo?<Shout text={ice?(stopped?FREEZE:SPELLS[shown.move]!).text:['Macht alles nach, wie ein Spiegel!','像镜子一样跟着做！']} muted={muted} quiet={scene>1}/>
    :dancing?<Shout text={cue.text} muted={muted}/>
-   :posing?<Shout text={ice?['Ta-daa!','哒哒！']:['Umarmen!','抱一抱！']}/>
+   :posing?<Shout text={ice?['Macht eine lustige Pose!','摆一个搞笑的姿势！']:['Noch eine dicke Umarmung!','再抱一次，抱紧紧！']} muted={muted}/>
    :<StarGivers s={s} setS={setS} people={people} frozen={frozen} roundKey={recordKey(s,`dance-${dance.id}`)}/>}
   actions={demo?<Go label={l('Musik an, los!','音乐响起，开始跳！')} onClick={go}/>
    :s.phase==='bloom'?<><Go soft icon="again" label={l('Noch mal','再跳一次')} onClick={()=>setS(old=>({...old,phase:'demo',left:0}))}/><Go icon="next" label={l('Weiter','继续')} onClick={go}/></>:undefined}>
@@ -49,6 +49,7 @@ export function DanceGame({s,setS,people,seated,reduced,frozen,muted,onMood}:Gam
    :<Pairs move={move} tempo={tempo} paused={frozen} reduced={reduced} seated={seated} left={leftLeads}/>}
   {stopped&&<div className="ice" aria-hidden="true"/>}
   {icon&&<span className="spell" key={`${s.phase}-${demo?scene:beat}`} aria-hidden="true"><Spirit icon={icon}/></span>}
+  {dancing&&cue.times&&<CountAlong key={beat} times={cue.times} icon={cue.icon} tempo={tempo} frozen={frozen}/>}
   {stopped&&dancing&&<div className="cue-info"><div className="count" style={{'--p':left/cue.duration} as CSSProperties} aria-hidden="true"><b>{left}</b></div></div>}
  </GameShell>;
 }

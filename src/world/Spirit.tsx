@@ -4,12 +4,15 @@ import {art} from '../art';
 /** Things that exist as paintings; everything else is drawn as a figure of rose and gold light. */
 const PAINTED:Record<string,string>={'🍓':'strawberry','🫐':'blackberry','🌼':'daisy','🌸':'blossom','🌰':'hazelnut','👑':'crown','🎂':'cake','🏰':'castle'};
 const cache=new Map<string,string>();
+/** The goose is a young emoji; older devices show a swan instead of an empty box. */
+const sketch=(icon:string)=>{const cv=document.createElement('canvas');cv.width=cv.height=24;const c=cv.getContext('2d',{willReadFrequently:true})!;c.font='18px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';c.fillText(icon,1,19);return c.getImageData(0,0,24,24).data.join();};
+const known=(icon:string)=>icon==='🪿'&&sketch(icon)===sketch('\u{1FAFF}')?'🦢':icon;
 const RAMP=[[122,58,92],[190,96,126],[238,160,172],[255,222,196],[255,250,236]] as const;
 export function picture(icon:string):string{
  if(PAINTED[icon])return art(PAINTED[icon]);
  const old=cache.get(icon);if(old)return old;
  const n=256,cv=document.createElement('canvas');cv.width=cv.height=n;const c=cv.getContext('2d',{willReadFrequently:true})!;
- c.font='190px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(icon,n/2,n/2+12);
+ c.font='190px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(known(icon),n/2,n/2+12);
  const img=c.getImageData(0,0,n,n),d=img.data;let lo=1,hi=0;
  const light=(i:number)=>(d[i]!*.32+d[i+1]!*.56+d[i+2]!*.12)/255;
  for(let i=0;i<d.length;i+=4)if(d[i+3]!>200){const v=light(i);lo=Math.min(lo,v);hi=Math.max(hi,v);}

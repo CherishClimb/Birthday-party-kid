@@ -1,16 +1,17 @@
-import {useEffect,useMemo,useRef,useState,type CSSProperties} from 'react';
-import type {Bi,Session} from '../game/session';
+import {useEffect,useMemo,useRef,useState,type CSSProperties,type Dispatch,type SetStateAction} from 'react';
+import {newPet,type Bi,type Session} from '../game/session';
 import {candleCount,personName,type Settings} from '../app/settings';
-import {Shout,Tap,players,starCount} from '../app/parts';
+import {Go,Shout,Tap,players,starCount} from '../app/parts';
 import {Star} from '../app/Icon';
 import {useLang} from '../app/lang';
 import {playBirthdaySong,sfx} from '../audio/sfx';
-import {CakeArt} from '../world/CakeArt';
+import {CakeTable,type Guest} from '../world/CakeTable';
+import {withCandles} from '../game/cake';
 import {Avatar,TINTS} from '../world/Unicorn';
 import {hero} from '../world/Hero';
 import {magic} from '../world/magic';
 
-type Stage='arrive'|'song'|'candles'|'wishes'|'letter';
+type Stage='arrive'|'deco'|'song'|'candles'|'wishes'|'letter';
 const WISHES:readonly Bi[]=[
  ['Ganz viel Lachen, jeden Tag!','愿你每天都哈哈笑！'],['Die schönsten Träume!','愿你夜夜有甜甜的梦！'],['Immer jemand zum Kuscheln!','愿你想抱抱时，总有人抱抱你！'],
  ['Viele neue Freunde!','愿你有好多好朋友！'],['Mut für jedes Abenteuer!','愿你勇敢去每一次冒险！'],['Regenbogen nach jedem Regen!','愿你每次雨后都看见彩虹！'],
@@ -19,10 +20,10 @@ const WISHES:readonly Bi[]=[
 const UNICORN_WISH:Bi=['Mein Zauber bleibt immer bei dir.','我的魔法，永远陪着你。'];
 
 /** The birthday castle: fireworks, the song, the candles, a blessing from everyone and the unicorn's letter. */
-export function Finale({s,opts,onMusic,onHome,onMore}:{s:Session;opts:Settings;onMusic:(on:boolean)=>void;onHome:()=>void;onMore:()=>void}){
+export function Finale({s,setS,opts,onMusic,onHome,onMore}:{s:Session;setS:Dispatch<SetStateAction<Session>>;opts:Settings;onMusic:(on:boolean)=>void;onHome:()=>void;onMore:()=>void}){
  const {l,t,zh}=useLang();
  const [stage,setStage]=useState<Stage>('arrive');
- const [line,setLine]=useState(-1),[lit,setLit]=useState(()=>Array<boolean>(candleCount(opts)).fill(true));
+ const [line,setLine]=useState(-1),[blown,setBlown]=useState<number[]>([]);
  const [given,setGiven]=useState<string[]>([]),[wish,setWish]=useState<Bi|null>(null);
  const stopSong=useRef<(()=>void)|null>(null);
  const name=opts.name.trim(),kids=players(opts.people),stars=s.sparkles+kids.reduce((n,p)=>n+starCount(s,p.id),0);
@@ -35,15 +36,18 @@ export function Finale({s,opts,onMusic,onHome,onMore}:{s:Session;opts:Settings;o
   const id=window.setInterval(()=>{const p=sky();magic.firework(p.x,p.y);if(n%2===0)sfx.firework();if(++n>=max)clearInterval(id);},420);
   return()=>clearInterval(id);
  },[stage]);
- useEffect(()=>onMusic(stage==='arrive'||stage==='wishes'||stage==='letter'),[stage]);
+ useEffect(()=>onMusic(stage==='arrive'||stage==='deco'||stage==='wishes'||stage==='letter'),[stage]);
  useEffect(()=>()=>stopSong.current?.(),[]);
- const sing=()=>{stopSong.current?.();setStage('song');setLine(-1);stopSong.current=playBirthdaySong(setLine,()=>{stopSong.current=null;setStage('candles');});};
+ const sing=()=>{setS(old=>({...old,cake:withCandles(old.cake,candleCount(opts))}));setBlown([]);stopSong.current?.();setStage('song');setLine(-1);stopSong.current=playBirthdaySong(setLine,()=>{stopSong.current=null;setStage('candles');});};
  const skipSong=()=>{stopSong.current?.();stopSong.current=null;setStage('candles');};
+ const candles=s.cake.filter(i=>i.what==='candle').map(i=>i.id);
  const puff=(which:number[])=>{
-  const next=lit.map((v,i)=>which.includes(i)?false:v);if(next.every((v,i)=>v===lit[i]))return;
-  sfx.puff();setLit(next);
-  if(next.every(v=>!v)){window.setTimeout(()=>{magic.confetti(180);hero.cheer();for(let i=0;i<5;i++)window.setTimeout(()=>{const p=sky();magic.firework(p.x,p.y);},i*260);},450);}
+  const next=[...new Set([...blown,...which])];if(next.length===blown.length)return;
+  sfx.puff();setBlown(next);
+  if(candles.every(id=>next.includes(id))){window.setTimeout(()=>{magic.confetti(180);hero.cheer();for(let i=0;i<5;i++)window.setTimeout(()=>{const p=sky();magic.firework(p.x,p.y);},i*260);},450);}
  };
+ /** The children's own unicorns stand on the cake; who has not fed one finds three little ones. */
+ const herd=useMemo<Guest[]>(()=>{const own=kids.filter(p=>s.herd[p.id]).map(p=>({id:p.id,name:personName(p,opts.people,zh),pet:s.herd[p.id]!}));return own.length?own:[1,2,6].map(n=>({id:`klein-${n}`,name:'',pet:newPet(n)}));},[s.herd,opts.people,zh]);
  const guests=useMemo(()=>{
   const list=opts.people.map((p,i)=>({id:p.id,name:personName(p,opts.people,zh),color:p.color})).filter(p=>p.id!==opts.birthdayId);
   return list.length?list:[0,1,2].map(i=>({id:`g${i}`,name:[l('Mama & Papa','爸爸妈妈'),l('Deine Familie','家人们'),l('Deine Freunde','好朋友们')][i]!,color:[1,3,4][i]!}));
@@ -54,14 +58,15 @@ export function Finale({s,opts,onMusic,onHome,onMore}:{s:Session;opts:Settings;o
  };
  const unicornBless=()=>{setWish(UNICORN_WISH);setGiven(old=>[...new Set([...old,'unicorn'])]);hero.cheer();magic.confetti(150);for(let i=0;i<6;i++)window.setTimeout(()=>magic.burst(innerWidth*(.2+i*.12),innerHeight*.2,16,'heart'),i*140);};
  const lyrics:Bi[]=[['Zum Geburtstag viel Glück,','祝你生日快乐，'],['zum Geburtstag viel Glück,','祝你生日快乐，'],[name?`zum Geburtstag, liebe ${name},`:'zum Geburtstag, du Liebe,',name?`祝${name}生日快乐，`:'祝你生日快乐，'],['zum Geburtstag viel Glück!','祝你生日快乐！']];
- const out=lit.every(v=>!v);
+ const out=candles.every(id=>blown.includes(id));
  const NameArt=<h1 className="name-art"><small>{l('Alles Gute zum Geburtstag','生日快乐')}</small><span>{Array.from(name||l('Geburtstagskind','小寿星')).map((c,i)=><i key={i} style={{'--i':i} as CSSProperties}>{c===' '?'\u00a0':c}</i>)}</span></h1>;
  return <main className={`finale finale-${stage}`} onPointerDown={e=>{if(e.target===e.currentTarget){magic.firework(e.clientX,e.clientY);sfx.firework();}}}>
   {stage!=='letter'&&NameArt}
-  {(stage==='song'||stage==='candles'||stage==='arrive')&&<div className="finale-cake"><CakeArt toppings={s.cakeDecorations.length?s.cakeDecorations:['🍓','🌸','🌼','🌸','🍓','🫐']} candles={lit} onCandle={stage==='candles'?i=>puff([i]):undefined} label={l('Geburtstagskuchen','生日蛋糕')} candleLabel={l('Kerze auspusten','吹灭蜡烛')}/></div>}
-  {stage==='arrive'&&<div className="game-foot"><Shout text={['Alle Sterne für dich!','星星都为你闪！']}/>{kids.length>0&&<ul className="parade card">{kids.map(p=><li key={p.id}><Avatar id={p.id} color={p.color}/><span>{personName(p,opts.people,zh)}</span><b><Star/>{starCount(s,p.id)}</b></li>)}</ul>}<div className="actions"><button type="button" className="btn big" onClick={sing}>{l('Wir singen zusammen','一起唱生日歌')}</button></div></div>}
+  {(stage==='deco'||stage==='song'||stage==='candles')&&<div className="finale-cake"><CakeTable items={s.cake} guests={herd} count={candleCount(opts)} editing={stage==='deco'} onChange={fn=>setS(old=>({...old,cake:fn(old.cake)}))} out={stage==='candles'?blown:[]} onBlow={stage==='candles'?id=>puff([id]):undefined}/></div>}
+  {stage==='deco'&&<div className="game-foot"><Shout text={['Wir schmücken die Torte!','一起装饰蛋糕！']} muted={opts.muted}/><div className="actions"><Go icon="check" label={l('Fertig! Wir singen','装饰好啦，唱生日歌')} onClick={sing}/></div></div>}
+  {stage==='arrive'&&<div className="game-foot"><Shout text={['Alle Sterne für dich!','星星都为你闪！']}/>{kids.length>0&&<ul className="parade card">{kids.map(p=><li key={p.id}><Avatar id={p.id} color={p.color}/><span>{personName(p,opts.people,zh)}</span><b><Star/>{starCount(s,p.id)}</b></li>)}</ul>}<div className="actions"><Go label={l('Zur Torte!','去装饰蛋糕！')} onClick={()=>{setStage('deco');sfx.magic();}}/></div></div>}
   {stage==='song'&&<div className="game-foot"><section className="lyrics card" aria-live="polite">{lyrics.map((x,i)=><p key={i} className={i===line?'now':i<line?'sung':''}>{t(x)}</p>)}</section><div className="actions"><button type="button" className="link light" onClick={skipSong}>{l('Weiter zu den Kerzen','直接去吹蜡烛')} →</button></div></div>}
-  {stage==='candles'&&<div className="game-foot"><Shout text={out?['Hurra!','耶！']:['Wünsch dir was … pusten!','许个愿……呼——']}/><div className="actions">{out?<button type="button" className="btn big" onClick={()=>setStage('wishes')}>{l('Und jetzt: Glückwünsche','大家送祝福')}</button>:<button type="button" className="btn big" onClick={()=>puff(lit.map((_,i)=>i))}>{l('Alle zusammen pusten!','大家一起吹！')}</button>}</div></div>}
+  {stage==='candles'&&<div className="game-foot"><Shout text={out?['Hurra!','耶！']:['Wünsch dir was … pusten!','许个愿……呼——']}/><div className="actions">{out?<button type="button" className="btn big" onClick={()=>setStage('wishes')}>{l('Und jetzt: Glückwünsche','大家送祝福')}</button>:<button type="button" className="btn big" onClick={()=>puff(candles)}>{l('Alle zusammen pusten!','大家一起吹！')}</button>}</div></div>}
   {stage==='wishes'&&<>
    <div className="blessers">{guests.map((g,i)=><button type="button" key={g.id} className={`blesser ${given.includes(g.id)?'given':''}`} style={{animationDelay:`${i*-.7}s`} as CSSProperties} onClick={e=>bless(g.id,WISHES[i%WISHES.length]!,e.currentTarget)}><span className="balloon" style={{'--hue':TINTS[g.color%8]} as CSSProperties}><Avatar id={g.id} color={g.color} happy={given.includes(g.id)}/></span><b>{g.name}</b></button>)}{!given.length&&<Tap/>}</div>
    <div className="game-foot"><Shout text={wish??['Wer wünscht ihr was?','谁来送祝福？']}/><div className="actions"><button type="button" className="btn soft big" onClick={unicornBless}>{l('Einhorn-Segen','独角兽的祝福')}</button><button type="button" className="btn big" onClick={()=>setStage('letter')}>{l('Ein Brief für dich','给你的信')}</button></div></div>

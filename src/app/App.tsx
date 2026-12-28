@@ -12,7 +12,6 @@ import {SoundGame} from '../games/SoundGame';
 import {HuntGame} from '../games/HuntGame';
 import {CraftGame} from '../games/CraftGame';
 import {SnackGame} from '../games/SnackGame';
-import {CakeGame} from '../games/CakeGame';
 import {WheelGame} from '../games/WheelGame';
 import {RideGame} from '../games/RideGame';
 import {DanceGame,type Mood} from '../games/DanceGame';
@@ -34,7 +33,7 @@ function score(s:Session,finaleMusic:boolean,mood:Mood):{track:Track|'groove';le
  if(mood)return mood;
  switch(s.screen){
   case 'run':return {track:'groove',level:.55};case 'wheel':return {track:'groove',level:.35};
-  case 'snack':case 'craft':case 'cake':return {track:'feed',level:.55};
+  case 'snack':case 'craft':return {track:'feed',level:.55};
   case 'hunt':return {track:'story-gallop',level:.5};case 'ride':return {track:'story-drift',level:.4};
   case 'play':{const track=dances[s.order[s.index]??0]!.id==='leaders'?'freeze':'mirror';return {track,level:s.phase==='dance'?(activeCue(s).move==='freeze'?0:1):s.phase==='settle'?.7:.25};}
   case 'finale':return {track:'groove',level:finaleMusic?.3:0};default:return {track:'groove',level:0};
@@ -58,7 +57,7 @@ export function App(){
  useEffect(()=>{registerSW({onOfflineReady(){setOffline(true);}});},[]);
  useEffect(()=>save(SAVE,s),[s]);
  // Loops are fetched during the flight before they are needed, so the music starts on time.
- useEffect(()=>{if(s.screen==='home'||s.screen==='finale')return;const next=s.screen==='run'?s.playlist[s.runTo]:s.currentChallenge;band.preload(next==='ride'?['story-gallop','story-up','story-dodge','story-drift','story-sneak','story-still','story-party']:next==='leaders'?['freeze']:next==='partners'?['mirror']:next==='hunt'?['story-gallop']:next==='snack'||next==='craft'||next==='cake'?['feed']:s.screen==='play'?['freeze','mirror']:[]);},[s.screen,s.runTo]);
+ useEffect(()=>{if(s.screen==='home'||s.screen==='finale')return;const next=s.screen==='run'?s.playlist[s.runTo]:s.currentChallenge;band.preload(next==='ride'?['story-gallop','story-up','story-dodge','story-drift','story-sneak','story-still','story-party']:next==='leaders'?['freeze']:next==='partners'?['mirror']:next==='hunt'?['story-gallop']:next==='snack'||next==='craft'?['feed']:s.screen==='play'?['freeze','mirror']:[]);},[s.screen,s.runTo]);
  useEffect(()=>{save(SETTINGS,opts);document.documentElement.lang=opts.zh?'zh-CN':'de';document.title=l('Einhorn-Abenteuer · Geburtstagsfest','独角兽大冒险生日会');},[opts]);
  // During a run the scene itself decides when the next land appears.
  useEffect(()=>{
@@ -113,15 +112,14 @@ export function App(){
   {s.screen==='run'&&<RunScene key={s.runTo+':'+s.completed.length} destination={destination} frozen={frozen} short={opts.short} reduced={opts.reduced}
    stopName={stop?.name??['Geburtstagsschloss','生日城堡']}
    onLand={setLand} onLandmark={setLandmark} onStar={()=>setS(old=>({...old,sparkles:old.sparkles+1}))} onArrive={()=>setS(arrive)} onSkip={()=>setS(skipStop)}/>}
-  {s.screen==='sound'&&<SoundGame {...game} short={opts.short} muted={opts.muted} volume={opts.volume} onUnmute={()=>setOpts(old=>({...old,muted:false}))}/>}
+  {s.screen==='sound'&&<SoundGame {...game} short={opts.short} muted={opts.muted} volume={opts.volume} reduced={opts.reduced} seated={opts.seated} onUnmute={()=>setOpts(old=>({...old,muted:false}))}/>}
   {s.screen==='hunt'&&<HuntGame {...game} muted={opts.muted}/>}
   {s.screen==='craft'&&<CraftGame {...game}/>}
   {s.screen==='snack'&&<SnackGame {...game} muted={opts.muted}/>}
-  {s.screen==='cake'&&<CakeGame {...game}/>}
-  {s.screen==='wheel'&&<WheelGame {...game} short={opts.short}/>}
+  {s.screen==='wheel'&&<WheelGame {...game} short={opts.short} muted={opts.muted} reduced={opts.reduced} seated={opts.seated} birthdayId={opts.birthdayId} onMood={setMood}/>}
   {s.screen==='ride'&&<RideGame {...game} reduced={opts.reduced} seated={opts.seated} muted={opts.muted} onMood={setMood} onLand={setLand} onLandmark={setLandmark} onFlying={setFlying}/>}
   {s.screen==='play'&&<DanceGame {...game} muted={opts.muted} onMood={setMood} seated={opts.seated} reduced={opts.reduced}/>}
-  {s.screen==='finale'&&<Finale s={s} opts={opts} onMusic={setFinaleMusic} onHome={reset} onMore={()=>open('program')}/>}
+  {s.screen==='finale'&&<Finale s={s} setS={setS} opts={opts} onMusic={setFinaleMusic} onHome={reset} onMore={()=>open('program')}/>}
 
   {s.paused&&playing&&!modal&&<button className="nap" onClick={()=>setS(old=>({...old,paused:false}))}><span><Icon name="play"/></span><b>{l('Kleine Pause. Tippen zum Weiterspielen!','休息一下，点一点继续玩！')}</b></button>}
   {music.error&&!opts.muted&&!s.paused&&<button className="chip music-note" onClick={()=>open('settings')}>{l('Musik prüfen','音乐没有响，点这里检查')}</button>}

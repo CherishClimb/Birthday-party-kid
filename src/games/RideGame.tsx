@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {completeActivity} from '../game/session';
 import {destinations,type Pose} from '../game/content';
-import {GameShell,Go,Shout,StarGivers,Tap,recordKey,type GameProps} from '../app/parts';
+import {CountAlong,GameShell,Go,Shout,StarGivers,Tap,recordKey,type GameProps} from '../app/parts';
 import {useLang} from '../app/lang';
 import {BEAT,type Track} from '../audio/band';
 import {sfx} from '../audio/sfx';
@@ -52,11 +52,12 @@ export function RideGame({s,setS,people,frozen,reduced,seated,muted,onLand,onLan
   return()=>{cancelAnimationFrame(raf);camera.target=0;hero.lift(0);onFlying(false);onMood(null);};
  },[]);
  const loop=()=>{live.current.loops++;sfx.jump();const c=hero.center();magic.burst(c.x,c.y,18);};
- if(!trip)return <GameShell title={l('Der Zauberflug','飞行故事舞')} className="ride-game" say={<Shout text={['Wohin?','飞去哪儿？']} muted={muted}/>}>
+ if(!trip)return <GameShell title={l('Der Zauberflug','飞行故事舞')} className="ride-game" say={<Shout text={['Wohin fliegen wir?','我们飞去哪儿？']} muted={muted}/>}>
   <div className="worlds">{destinations.map((d,i)=><button type="button" key={d.id} className={`world-pick pick-${d.id}`} onClick={()=>fly(i)}><span aria-hidden="true"><Spirit icon={d.icon}/></span><b>{t(d.name)}</b>{seen.includes(i)&&<i>✓</i>}</button>)}{!seen.length&&<Tap/>}</div>
  </GameShell>;
  if(scene)return <><button type="button" className="sky-tap" aria-label={l('Eine Schleife fliegen','绕个圈飞一飞')} onClick={loop}/><GameShell title={t(trip.name)} step={beat} steps={trip.scenes.length} className={`ride-game flying ${scene.pose==='still'?'is-frozen':''}`}
   say={<><Shout text={scene.text} muted={muted}/><Figures move={scene.move} tempo={BEAT[track!]} paused={frozen||scene.pose==='still'} still={scene.pose==='still'} reduced={reduced} seated={seated}/></>}>
+  {scene.times&&<CountAlong key={`${where}-${beat}`} times={scene.times} icon={scene.icon} tempo={BEAT[track!]} frozen={frozen}/>}
   <span className={`meet meet-${scene.pose}`} key={`${where}-${beat}`} aria-hidden="true"><Spirit icon={scene.icon}/></span>
  </GameShell></>;
  return <GameShell title={l('Gelandet!','平安降落！')} className="ride-game"

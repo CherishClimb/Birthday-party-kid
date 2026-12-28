@@ -20,7 +20,6 @@ export const LANDS:Record<LandId,Land>={
  partners:land('partners','Spiegelsee','镜湖','sea'),
  snack:land('snack','Beerenwiese','浆果草地','gold',true,'berries'),
  wheel:land('wheel','Rosenwald','玫瑰森林','rose'),
- cake:land('cake','Rosenlichtung','玫瑰花园','rose'),
  ride:land('ride','Wolkenhafen','云海','rose',false),
  space:land('space','Sternenmeer','星海','night',false),
  sea:land('sea','Unterwasserwelt','海底世界','sea',false),

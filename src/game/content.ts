@@ -1,13 +1,19 @@
-import type {Bi,Move,Session} from './session.ts';
+import type {Bi,Move,Pet,Session} from './session.ts';
 
-/** Listen, then tap the right picture. The first sound is easy so everyone gets the idea; then the stump plays tricks. */
-export interface SoundQuestion{file:string;trick:{rate:number;reverse:boolean};icon:string;decoys:readonly [string,string,string];answerText:Bi;}
+/** Every animal on the cards has its own voice (`public/sounds/<name>.mp3`), clear and undisguised. */
+export const VOICES={
+ cow:{icon:'🐄',name:['Kuh','小牛']},horse:{icon:'🐎',name:['Pferd','小马']},duck:{icon:'🦆',name:['Ente','鸭子']},goose:{icon:'🪿',name:['Gans','大鹅']},rooster:{icon:'🐓',name:['Hahn','公鸡']},
+ frog:{icon:'🐸',name:['Frosch','青蛙']},dog:{icon:'🐕',name:['Hund','小狗']},cat:{icon:'🐈',name:['Katze','小猫']},pig:{icon:'🐖',name:['Schwein','小猪']},snore:{icon:'😴',name:['Schnarcher','打呼噜']},
+} as const satisfies Record<string,{icon:string;name:Bi}>;
+export type Voice=keyof typeof VOICES;
+/** Who is calling? The sounds are easy to hear; the fun is in animals that are easy to mix up. Afterwards everybody calls and moves like that animal. */
+export interface SoundQuestion{voice:Voice;decoys:readonly [Voice,Voice,Voice];cheer:Bi;move:Move;}
 export const soundQuestions:SoundQuestion[]=[
- {file:'s05',trick:{rate:.72,reverse:false},icon:'🐈',decoys:['🐘','🦆','🐸'],answerText:['Katze','小猫']},
- {file:'s14',trick:{rate:1.7,reverse:false},icon:'🛌',decoys:['🐻','🚜','🐝'],answerText:['Schnarchen','打呼噜']},
- {file:'s09',trick:{rate:.8,reverse:true},icon:'🔔',decoys:['⏰','📞','🎹'],answerText:['Türklingel','门铃']},
- {file:'s27',trick:{rate:.45,reverse:true},icon:'👏',decoys:['🌧️','🥁','🔥'],answerText:['Klatschen','鼓掌']},
- {file:'s02',trick:{rate:.7,reverse:true},icon:'🎁',decoys:['🥚','👣','🍪'],answerText:['Geschenk','拆礼物']},
+ {voice:'cow',decoys:['horse','rooster','frog'],cheer:['Stampft wie eine Kuh: Muh!','像小牛一样跺脚：哞！'],move:'stomp'},
+ {voice:'duck',decoys:['goose','frog','cat'],cheer:['Flattert wie eine Ente: Quak quak!','像鸭子一样拍翅膀：嘎嘎！'],move:'wings'},
+ {voice:'horse',decoys:['cow','pig','dog'],cheer:['Galoppiert wie ein Pferd: Wieher!','像小马一样跑：咴咴！'],move:'march'},
+ {voice:'goose',decoys:['duck','rooster','cat'],cheer:['Streckt euch wie eine Gans: Honk!','像大鹅一样伸长脖子：昂昂！'],move:'reach'},
+ {voice:'pig',decoys:['snore','frog','dog'],cheer:['Wackelt wie ein Schwein: Grunz!','像小猪一样扭屁股：哼哼！'],move:'wiggle'},
 ];
 
 export interface RainbowTreasure{name:Bi;color:string;animal:string;}
@@ -20,24 +26,49 @@ export const EXAMPLES=['🧦','🧸','🎈'] as const;
 
 /** The story flight: seven little scenes. `pose` moves the unicorn and picks the music, `move` is what the children do. */
 export type Pose='gallop'|'up'|'dodge'|'drift'|'sneak'|'still'|'party';
-export interface Scene{pose:Pose;move:Move;icon:string;text:Bi;seconds:number;}
+export interface Scene{pose:Pose;move:Move;icon:string;text:Bi;seconds:number;times?:number;}
 export interface Destination{id:'space'|'sea'|'dino';icon:string;name:Bi;scenes:Scene[];}
-const scene=(pose:Pose,move:Move,icon:string,de:string,zh:string,seconds=6):Scene=>({pose,move,icon,text:[de,zh],seconds});
+const scene=(pose:Pose,move:Move,icon:string,de:string,zh:string,seconds=7,times?:number):Scene=>({pose,move,icon,text:[de,zh],seconds,times});
 export const destinations:Destination[]=[
- {id:'space',icon:'🪐',name:['Weltall','太空'],scenes:[scene('gallop','march','🌍','Galopp!','跑起来！'),scene('up','jump','🚀','3, 2, 1, START!','三，二，一，发射！'),scene('dodge','sidebend','☄️','Ausweichen!','躲开流星！'),scene('drift','slow','🧑‍🚀','Schweben …','慢慢飘……'),scene('up','reach','⭐','Sterne pflücken!','摘星星！'),scene('sneak','tiptoe','🛸','Psst …','嘘……'),scene('party','wiggle','🐇','Party!','一起跳舞！',9)]},
- {id:'sea',icon:'🐠',name:['Meer','海底'],scenes:[scene('gallop','march','🏖️','Galopp!','跑起来！'),scene('up','jump','🐬','PLATSCH!','跳进海里！'),scene('dodge','wiggle','🐠','Schwimmen!','游呀游！'),scene('up','noodle','🐙','Acht Arme!','八只手挥一挥！'),scene('drift','hug','🦪','Eine Perle …','轻轻抱珍珠……'),scene('still','freeze','🦈','STOPP!','别动！'),scene('party','heart','🥰','Party!','一起跳舞！',9)]},
- {id:'dino',icon:'🦕',name:['Dinoland','恐龙岛'],scenes:[scene('gallop','march','🌴','Galopp!','跑起来！'),scene('up','jump','🌋','Springen!','跳过火山！'),scene('drift','giant','🦕','Ganz lang!','伸长脖子！'),scene('dodge','stomp','🦖','Stampf!','咚！咚！'),scene('drift','hug','🥚','Ganz sanft …','轻轻抱着……'),scene('sneak','tiptoe','🪺','Psst …','嘘……'),scene('party','wiggle','🐣','Party!','一起跳舞！',9)]},
+ {id:'space',icon:'🪐',name:['Weltall','太空'],scenes:[
+  scene('gallop','march','🌍','Galoppiert wie ein Pferd!','像小马一样跑！'),
+  scene('up','jump','🚀','Springt dreimal wie eine Rakete!','像火箭一样跳三次！',9,3),
+  scene('dodge','sidebend','☄️','Weicht den Kometen aus!','左右弯腰躲流星！'),
+  scene('drift','slow','🧑‍🚀','Schwebt wie ein Astronaut!','像宇航员一样飘！'),
+  scene('up','reach','⭐','Pflückt fünf Sterne!','伸手摘五颗星星！',9,5),
+  scene('sneak','tiptoe','🛸','Psst! Auf Zehenspitzen!','嘘！踮起脚走！'),
+  scene('party','wiggle','🐇','Tanzt mit dem Mondhasen!','和月兔一起跳舞！',9),
+ ]},
+ {id:'sea',icon:'🐠',name:['Meer','海底'],scenes:[
+  scene('gallop','march','🏖️','Galoppiert ans Meer!','像小马跑向大海！'),
+  scene('up','jump','🐬','Springt dreimal wie ein Delfin!','像海豚一样跳三次！',9,3),
+  scene('dodge','wiggle','🐠','Schwimmt wie ein Fisch!','像小鱼一样游！'),
+  scene('up','noodle','🐙','Winkt wie ein Krake!','像章鱼一样挥手！'),
+  scene('drift','hug','🦪','Haltet die Perle ganz sanft!','轻轻抱住大珍珠！'),
+  scene('still','freeze','🦈','Ein Hai! Nicht bewegen!','鲨鱼来了！别动！'),
+  scene('party','heart','🥰','Tanzt mit einem Freund!','拉着朋友一起跳！',9),
+ ]},
+ {id:'dino',icon:'🦕',name:['Dinoland','恐龙岛'],scenes:[
+  scene('gallop','march','🌴','Galoppiert durch den Dschungel!','像小马跑过丛林！'),
+  scene('up','jump','🌋','Springt dreimal über den Vulkan!','跳过火山，跳三次！',9,3),
+  scene('drift','giant','🦕','Streckt euch wie ein Langhals!','像长颈龙伸脖子！'),
+  scene('dodge','stomp','🦖','Stampft fünfmal wie ein T-Rex!','像霸王龙跺五次脚！',9,5),
+  scene('drift','hug','🥚','Haltet das Ei ganz sanft!','轻轻抱着恐龙蛋！'),
+  scene('sneak','tiptoe','🪺','Psst! Das Baby schläft!','嘘！龙宝宝在睡觉！'),
+  scene('party','wiggle','🐣','Tanzt mit dem Dinobaby!','和龙宝宝一起跳！',9),
+ ]},
 ];
 
-/** Every berry paints the mane in its own colour. */
-export const berries:readonly {icon:string;mane:string;name:Bi}[]=[
- {icon:'🍓',mane:'rose',name:['Erdbeere','草莓']},{icon:'🌼',mane:'gold',name:['Gänseblümchen','小雏菊']},{icon:'🫐',mane:'violet',name:['Brombeere','黑莓']},{icon:'🌰',mane:'amber',name:['Haselnuss','榛子']},{icon:'🌸',mane:'rainbow',name:['Zauberblüte','魔法花']},
+/** Super fruit: each one colours mane and tail and does something to the unicorn. */
+export interface Fruit{icon:string;mane:string;name:Bi;text:Bi;does:'grow'|'shrink'|'round'|'spin'|'fly';}
+export const berries:readonly Fruit[]=[
+ {icon:'🍓',mane:'rose',does:'grow',name:['Riesen-Erdbeere','变大草莓'],text:['Groß!','变大！']},{icon:'🫐',mane:'violet',does:'shrink',name:['Zwergen-Beere','变小黑莓'],text:['Klein!','变小！']},
+ {icon:'🌰',mane:'amber',does:'round',name:['Kugel-Nuss','圆滚滚榛子'],text:['Kugelrund!','圆滚滚！']},{icon:'🌼',mane:'gold',does:'spin',name:['Wirbel-Blume','转圈圈小花'],text:['Purzelbaum!','翻跟头！']},{icon:'🌸',mane:'rainbow',does:'fly',name:['Flug-Blüte','飞飞花'],text:['Fliegen!','飞起来！']},
 ];
+export function taste(pet:Pet,f:Fruit):Pet{
+ return {...pet,mane:f.mane,size:Math.max(-2,Math.min(2,pet.size+(f.does==='grow'?1:f.does==='shrink'?-1:0))),shape:f.does==='round'?'round':f.does==='fly'?'fly':f.does==='spin'?'':pet.shape};
+}
 export const CHARMS=['👑','🌼','🎀','🦋'] as const;
-export const toppings:readonly {icon:string;name:Bi;text:Bi}[]=[
- {icon:'🍓',name:['Erdbeere','草莓'],text:['Fangt sie!','接住草莓！']},{icon:'🫐',name:['Brombeere','黑莓'],text:['Dreht euch!','转一转！']},{icon:'🌼',name:['Gänseblümchen','小雏菊'],text:['Wachst!','长高高！']},
- {icon:'⭐',name:['Stern','星星'],text:['Funkeln!','闪一闪！']},{icon:'🌸',name:['Blüte','花瓣'],text:['Tanzen!','跳个舞！']},{icon:'🦋',name:['Schmetterling','蝴蝶'],text:['Fliegen!','飞一飞！']},
-];
 export function spinWheel(s:Session,random=Math.random()):Session {
  if(s.wheel.spinning)return s;
  const task=Math.min(11,Math.floor(Math.max(0,Math.min(.999999,random))*12));

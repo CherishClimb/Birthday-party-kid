@@ -4,6 +4,7 @@ import {speak} from '../audio/speech';
 import {sfx} from '../audio/sfx';
 import {Avatar} from '../world/Unicorn';
 import {Icon,Star} from './Icon';
+import {Spirit} from '../world/Spirit';
 import {hero} from '../world/Hero';
 import {magic} from '../world/magic';
 import {personName} from './settings';
@@ -22,9 +23,15 @@ export function GameShell({title,step,steps,children,say,actions,className=''}:{
 
 /** A word or two in very large letters, spoken aloud where the device has a voice. Everything else is shown, not told. */
 export function Shout({text,muted=true,quiet=false}:{text:Bi;muted?:boolean;quiet?:boolean}){
- const {t,other,zh,bilingual}=useLang();const line=t(text);
- useEffect(()=>{if(!muted&&!quiet)speak(line,zh);},[line,muted]);
- return <p className="shout" key={line} aria-live="polite"><b>{line}</b>{bilingual&&other(text)!==line&&<small lang={zh?'de':'zh-CN'}>{other(text)}</small>}</p>;
+ const {t,other,zh,bilingual}=useLang();const line=t(text),second=bilingual&&other(text)!==line?other(text):'';
+ useEffect(()=>{if(!muted&&!quiet)speak([{text:line,zh},...(second?[{text:second,zh:!zh}]:[])]);},[line,second,muted]);
+ return <p className="shout" key={line} aria-live="polite"><b>{line}</b>{second&&<small lang={zh?'de':'zh-CN'}>{second}</small>}</p>;
+}
+/** Counts along with the music: one picture lights up for every clap, stamp or jump. */
+export function CountAlong({times,icon,tempo,frozen}:{times:number;icon:string;tempo:number;frozen:boolean}){
+ const [n,setN]=useState(0),step=Math.max(1,Math.round(1.2/tempo))*tempo*1000;
+ useEffect(()=>{if(frozen||n>=times)return;const id=setTimeout(()=>{setN(n+1);sfx.star(n);},n?step:step*1.6);return()=>clearTimeout(id);},[n,frozen]);
+ return <div className="count-along" aria-hidden="true">{Array.from({length:times},(_,i)=><span key={i} className={i<n?'on':''}><Spirit icon={icon}/></span>)}{n>0&&<b key={n}>{n}</b>}</div>;
 }
 /** The one big button, with a picture that needs no reading. */
 export function Go({label,onClick,icon='play',soft=false}:{label:string;onClick:()=>void;icon?:'play'|'next'|'again'|'check';soft?:boolean}){

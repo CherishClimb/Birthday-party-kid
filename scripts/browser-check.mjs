@@ -1,11 +1,11 @@
-/** Plays the party in real Chrome. Start `npm run preview -- --port 4174` first, or pass another address:
+/** Plays the party in real Chrome, without a sound. Start `npm run preview -- --port 4174` first, or pass another address:
  *  node scripts/browser-check.mjs http://127.0.0.1:4174/ [folder for screenshots] [only jobs containing this text] */
 import {chromium} from 'playwright-core';import assert from 'node:assert/strict';import fs from 'node:fs/promises';
 const url=process.argv[2]??'http://127.0.0.1:4174/',out=process.argv[3]??'test-results/v5';await fs.mkdir(out,{recursive:true});
 const people=[{id:'d',name:'Lina',kind:'child',age:2,leader:false,color:4},{id:'a',name:'Mia',kind:'child',age:4,leader:false,color:0},{id:'b',name:'Leo',kind:'child',age:6,leader:true,color:1},{id:'c',name:'Mama',kind:'adult',age:'adult',leader:false,color:2}];
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--autoplay-policy=no-user-gesture-required','--enable-gpu','--ignore-gpu-blocklist',...(process.platform==='win32'?['--use-angle=d3d11']:[])]});
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio','--autoplay-policy=no-user-gesture-required','--enable-gpu','--ignore-gpu-blocklist',...(process.platform==='win32'?['--use-angle=d3d11']:[])]});
 async function party(settings,size=[1280,800]){
- const context=await browser.newContext({viewport:{width:size[0],height:size[1]},serviceWorkers:'block'});const p=await context.newPage();p.setDefaultTimeout(35000);const errors=[];
+ const context=await browser.newContext({viewport:{width:size[0],height:size[1]},serviceWorkers:'block'});await context.addInitScript(()=>{SpeechSynthesis.prototype.speak=()=>{};});const p=await context.newPage();p.setDefaultTimeout(35000);const errors=[];
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>m.type()==='error'&&errors.push(m.text()));p.on('response',r=>r.status()>=400&&errors.push(`${r.status()} ${r.url()}`));
  await p.addInitScript(()=>{window.__music=[];const S=AudioBufferSourceNode.prototype,start=S.start,stop=S.stop;S.start=function(...a){if(this.loop)window.__music.push('on');return start.apply(this,a);};S.stop=function(...a){if(this.loop)window.__music.push('off');return stop.apply(this,a);};});
  await p.addInitScript(v=>{if(!localStorage.getItem('einhorn-party:settings:v3'))localStorage.setItem('einhorn-party:settings:v3',v);},JSON.stringify({people,name:'Mia',birthdayId:'a',muted:false,volume:.01,reduced:false,short:true,...settings}));
@@ -32,7 +32,7 @@ const play={
   assert.equal(await g.p.locator('.pic-card').count(),i?4:3);
   if(i===1){await g.tap(g.p.locator('.pic-card[data-answer=false]').first());await g.p.locator('.pic-card.gone').waitFor();assert.equal((await g.state()).revealed,false);}
   await g.p.waitForTimeout(500);await g.tap(g.p.locator('.pic-card[data-answer=true]'));
-  const before=await g.stars('b');await g.tap(/^Leo/);assert.equal(await g.stars('b'),before+(i===1?2:3),'a wrong card costs one star');await g.p.waitForTimeout(500);if(!i)await shot('right');
+  const before=await g.stars('b');await g.tap(/^Leo/);assert.equal(await g.stars('b'),before+(i===1?2:3),'a wrong card costs one star');assert.equal(await g.p.locator('.figures .dancer').count(),3,'everybody moves like the animal');await g.p.waitForTimeout(500);if(!i)await shot('right');
   await go(g,'next');}},
  async hunt(g,shot){for(let i=0;i<7;i++){await g.p.locator('.orb:not(.found)').waitFor();await g.tap(i%2?g.p.locator('.orb'):/^找到/);await g.p.locator('.orb.found').waitFor();if(i===3){await g.p.waitForTimeout(700);await shot('found');}}await g.tap('大家都有！');await go(g,'next');},
  async craft(g){await go(g,'play');await g.tap('💎');await g.tap('🌸');await go(g,'check');await g.tap('大家都有！');await go(g,'next');},
@@ -42,13 +42,18 @@ const play={
   for(let i=0;i<kids;i++){
    await g.p.locator('.stable').waitFor();await g.p.waitForTimeout(700);assert.equal(await g.p.locator('.stable button').count(),kids+1-i,'nobody gets a unicorn twice');if(!i)await shot('choose');
    await g.tap(g.p.locator('.stable button').nth(i%2));await g.p.locator('.charms.asleep').waitFor();
-   await g.tap(g.p.locator('.fruit').nth(4-i%5));await g.p.locator('.charms:not(.asleep)').waitFor();await g.tap(g.p.locator('.charms .tray-item').nth(i%4));await g.p.waitForTimeout(500);if(!i)await shot('dressed');
+   const big=()=>g.p.locator('.big-foal .foal-size').evaluate(e=>e.getBoundingClientRect().width);await g.p.waitForTimeout(900);const was=await big();
+   if(i<2){for(let n=0;n<2;n++){await g.tap(i?'变小黑莓':'变大草莓');await g.p.waitForTimeout(2300);}const now=await big();assert.ok(i?now<was*.7:now>was*1.3,`super fruit changes the size (${Math.round(was)} → ${Math.round(now)})`);}
+   else await g.tap(g.p.locator('.fruit').nth(4));await g.p.locator('.charms:not(.asleep)').waitFor();await g.tap(g.p.locator('.charms .tray-item').nth(i%4));await g.p.waitForTimeout(500);if(!i)await shot('dressed');
    await go(g,'check');await g.p.locator('.name-ribbon').waitFor();if(!i){await g.p.waitForTimeout(700);await shot('named');}
   }
   await g.p.locator('.herd').waitFor();assert.equal(await g.p.locator('.herd figure').count(),kids);assert.equal(Object.keys((await g.state()).herd).length,kids);
   await g.tap('大家都有！');assert.equal(await g.p.locator('.giver .avatar-pet').count(),kids,'each child is now shown with their own unicorn');await g.p.waitForTimeout(900);await shot('herd');await go(g,'next');},
- async cake(g,shot){await g.tap('草莓');await g.tap(g.p.locator('.tray-item').nth(3));await g.p.waitForTimeout(700);await shot('rain');await go(g,'next');},
- async wheel(g){await go(g,'again');await go(g,'next');},
+ /** Every child gets a turn; the wheel then shows what to do. */
+ async wheel(g,shot){const max=(await g.p.locator('.dots i').count());for(let i=0;i<max;i++){
+  const kid=await g.p.locator('.queue .now').getAttribute('aria-label');if(!i)await shot('wheel');await go(g,'again');await g.p.locator('.wheel-show').waitFor({timeout:20000});await g.p.waitForTimeout(1200);
+  assert.equal(await g.p.locator('.wheel-show :is(.dancer,.foal,.present)').count()>0,true);await shot(`task-${i}`);await go(g,'check');await g.tap('大家都有！');if(i<max-1){await go(g,'again');assert.notEqual(await g.p.locator('.queue .now').getAttribute('aria-label'),kid,'the next child is up');}}
+  await go(g,'next');},
  async ride(g,shot){await shot('choose');await g.tap(/太空/);await g.p.waitForTimeout(3000);assert.equal(await g.p.locator('.figures .dancer').count(),3);await g.p.waitForTimeout(6000);await shot('up');await g.p.mouse.click(300,300);await g.p.locator('.meet-party').waitFor({timeout:50000});await g.p.waitForTimeout(700);await shot('party');await g.p.locator('.souvenir').waitFor({timeout:15000});const songs=await g.p.evaluate(()=>window.__music.filter(x=>x==='on').length);assert.ok(songs>=7,`the music changes with the story (${songs})`);await g.tap('大家都有！');await go(g,'next');},
  /** The rule plays by itself before the start; in every stop both the music and all figures stand still. */
  async leaders(g,shot){
@@ -57,12 +62,12 @@ const play={
    await g.p.locator('.phase-dance:not(.is-frozen)').waitFor();await g.p.waitForTimeout(700);const a=await figure(g);await g.p.waitForTimeout(400);assert.notEqual(await figure(g),a,'the figures dance');if(!i)await shot('dance');
    await g.p.locator('.phase-dance.is-frozen').waitFor();await g.p.waitForTimeout(600);const still=await figure(g);assert.equal(await g.p.evaluate(()=>window.__music.at(-1)),'off','music stops');await g.p.waitForTimeout(500);assert.equal(await figure(g),still,'frozen means frozen');if(!i)await shot('frozen');}
   await g.p.locator('.phase-bloom').waitFor();await g.tap('大家都有！');await go(g,'next');},
- async partners(g,shot){await g.p.waitForTimeout(1200);await shot('demo');await go(g,'play');await g.p.waitForTimeout(2500);assert.equal(await g.p.locator('.pair').count(),3);assert.equal(await g.p.locator('.leads.mirrored').count(),0);await shot('dance');await g.p.locator('.leads.mirrored').first().waitFor();await g.p.locator('.phase-bloom').waitFor();await g.tap('大家都有！');await go(g,'next');},
+ async partners(g,shot){await g.p.waitForTimeout(1200);await shot('demo');await go(g,'play');await g.p.waitForTimeout(2500);assert.equal(await g.p.locator('.pair').count(),3);assert.equal(await g.p.locator('.leads.mirrored').count(),0);await shot('dance');await g.p.locator('.leads.mirrored').first().waitFor();await g.p.locator('.count-along b',{hasText:'5'}).waitFor();await shot('five');await g.p.locator('.phase-bloom').waitFor();await g.tap('大家都有！');await go(g,'next');},
 };
 /** One flight: nothing is caught without a jump, a child who taps now and then catches plenty, and the big number shows it. */
 async function fly(g,wide){
  await g.until('run');const before=(await g.state()).sparkles;await g.p.waitForTimeout(600);assert.equal((await g.state()).sparkles,before,'nothing is caught without a jump');
- for(let i=0;i<(g.short?11:18);i++){if((await g.state()).screen!=='run'||await g.p.locator('.arrive-card').count())break;await g.p.mouse.click(wide*.75,300);await g.p.waitForTimeout(620);}
+ for(let i=0;i<45;i++){if((await g.state()).screen!=='run'||await g.p.locator('.arrive-card').count())break;await g.p.mouse.click(wide*.75,300);await g.p.waitForTimeout(620);}
  const now=await g.state(),got=now.sparkles-before;assert.ok(got>=3,`caught only ${got} on the way to stop ${now.runTo+1}`);
  assert.equal(Number(await g.p.locator('.star-bank b').textContent()),now.sparkles+Object.values(now.participation).flat().length,'the big number counts them');
 }
@@ -78,7 +83,16 @@ async function journey(program,size,settings={}){
  return {...g,tag};
 }
 async function finale(g){
- await g.shot(`${g.tag}-castle`);await g.tap(/一起唱生日歌/);await g.p.locator('.lyrics .now').waitFor();await g.p.waitForTimeout(400);await g.shot(`${g.tag}-song`);
+ await g.shot(`${g.tag}-castle`);await g.tap('去装饰蛋糕！');await g.p.waitForTimeout(1300);
+ const on=k=>g.p.locator(`.on-cake${k}`),centre=async x=>{const b=await x.boundingBox();return [b.x+b.width/2,b.y+b.height/2];};
+ for(let i=0;i<4;i++)await g.tap(g.p.locator('.source-candle'));assert.equal(await on('.candle').count(),4,'they put the candles on themselves');
+ const foals=await g.p.locator('.source-little-foal').count();for(let i=0;i<foals;i++)await g.tap(g.p.locator('.source-little-foal').first());assert.equal(await on('.little-foal').count(),foals,'every little unicorn stands on the cake');
+ const drag=async(a,b)=>{await g.p.mouse.move(...a);await g.p.mouse.down();await g.p.mouse.move((a[0]+b[0])/2,(a[1]+b[1])/2,{steps:4});await g.p.mouse.move(...b,{steps:4});await g.p.mouse.up();await g.p.waitForTimeout(600);};
+ const c=await g.p.locator('.big-cake').boundingBox(),spot=(x,y)=>[c.x+c.width*x,c.y+c.height*y];
+ await drag(await centre(g.p.locator('.source-topping-item').first()),spot(.3,.8));assert.equal(await on('.topping-item').count(),1);
+ const berry=await centre(on('.topping-item'));await drag(berry,spot(.7,.8));const moved=await centre(on('.topping-item'));assert.ok(moved[0]>berry[0]+c.width*.3,'things on the cake can be moved');
+ await g.tap(g.p.locator('.source-topping-item').nth(4));await g.tap(g.p.locator('.source-topping-item').nth(2));await g.p.waitForTimeout(700);await g.shot(`${g.tag}-deco`);assert.equal((await g.state()).cake.length,7+foals);
+ await go(g,'check');await g.p.locator('.lyrics .now').waitFor();await g.p.waitForTimeout(400);await g.shot(`${g.tag}-song`);
  await g.p.locator('.finale-candles').waitFor({timeout:30000});assert.equal(await g.p.locator('.candle.lit').count(),4);
  await g.tap(g.p.locator('.candle.lit').first());assert.equal(await g.p.locator('.candle.lit').count(),3);
  await g.tap(/大家一起吹/);assert.equal(await g.p.locator('.candle.lit').count(),0);await g.tap(/大家送祝福/);
@@ -98,7 +112,7 @@ async function layouts(size){ // Main actions stay reachable on other screens, i
 const jobs={
  'whole party':async()=>{const g=await journey(['sound','leaders','snack','partners','hunt','ride'],[1280,800],{short:false});await finale(g);await g.close();},
  'less motion':async()=>{const g=await journey(['sound','hunt'],[1024,768],{reduced:true});await g.close();},
- 'feeding + cake, phone':async()=>{const g=await journey(['snack','craft','cake'],[390,844]);await finale(g);await g.close();},
+ 'feeding + finale, phone':async()=>{const g=await journey(['snack','craft'],[390,844]);await finale(g);await g.close();},
  'feeding, landscape phone':async()=>{const g=await journey(['snack'],[844,390]);await g.close();},
  'sound + hunt, small phone':async()=>{const g=await journey(['sound','hunt'],[360,640]);await g.close();},
  'story flight, phone':async()=>{const g=await journey(['ride'],[390,844]);await g.close();},

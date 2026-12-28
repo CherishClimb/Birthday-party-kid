@@ -19,19 +19,20 @@ After one full load the finished version also works offline. Names, ages and pro
 
 ## How a game is built
 
-It is a loud party, so nobody should have to read or explain. Every screen shows **one picture, one or two words, one big button**; the rule plays by itself before the game starts. In the movement games three figures of different height, marked 2, 4 and 6, show how each age does the same move.
+It is a loud party, so nobody should have to read or explain. Every screen shows **one picture, one short line, one big button**; the rule plays by itself before the game starts. In the movement games three figures of different height, marked 2, 4 and 6, show how each age does the same move.
 
 Stars are given by the host: for a right answer, for joining in, or at any moment with the star button at the top. Stars and flowers caught by jumping between the games fly into the same number.
 
 | Game | What happens |
 | --- | --- |
-| What do I hear? | a garbled sound, three or four pictures, tap the right one; each wrong tap costs one of three stars |
+| What do I hear? | a clear animal call and three or four animals; a wrong one answers with its own voice and costs one of three stars; then everybody calls and moves like the right one |
 | Freeze dance | music on: become a frog, a robot, a butterfly … music off: nobody moves |
-| My unicorn | every child picks a unicorn, feeds it (each berry colours the mane), adds one ornament; it carries the child's name and becomes their portrait in the whole game |
-| Magic mirror | mum and little one, friend and friend: the one with the star leads, then they swap |
+| My unicorn | every child picks a unicorn, feeds it super fruit (bigger, smaller, round, somersault, flying; each one also colours mane and tail), adds one ornament; it carries the child's name and becomes their portrait in the whole game |
+| Magic mirror | mum and little one, friend and friend: the one with the star leads, then they swap; five stamps, five high fives, a hug |
 | Colour hunt | find something in that colour in the room; each colour lights a band of the rainbow |
 | Story flight | space, sea or dinosaurs; seven scenes to dance, each with its own music |
-| Crown workshop, magic wheel, cake | optional extras |
+| Crown workshop, birthday wheel | optional extras |
+| Birthday castle | everyone decorates the cake together, then song, candles, wishes and a letter |
 
 ## Files
 
@@ -54,7 +55,7 @@ The second one plays every game and the finale and checks phone, tablet, laptop 
 
 ## Credits
 
-Background music `public/audio/einhorn-groove.mp3` is an original instrumental made for this game, and so are the loops for the movement games and the feeding (`freeze`, `mirror`, `feed`, `story-*`); "Happy Birthday" and the sound effects are generated in the browser. The five mystery sounds are CC0, see [CREDITS.md](./public/sounds/CREDITS.md). Fonts: Alegreya and LXGW WenKai (SIL Open Font License 1.1, texts in `src/fonts/`). `storybook.woff2` is a subset of LXGW WenKai Medium: if a new Chinese character looks different from the others, it is missing there. The paintings in `src/art/` are based on storybook pictures supplied by the family.
+Background music `public/audio/einhorn-groove.mp3` is an original instrumental made for this game, and so are the loops for the movement games and the feeding (`freeze`, `mirror`, `feed`, `story-*`); "Happy Birthday" and the sound effects are generated in the browser. The animal voices are CC0, see [CREDITS.md](./public/sounds/CREDITS.md). Fonts: Alegreya and LXGW WenKai (SIL Open Font License 1.1, texts in `src/fonts/`). `storybook.woff2` is a subset of LXGW WenKai Medium: if a new Chinese character looks different from the others, it is missing there. The little unicorn (`kid-*.webp`) is assembled from the family's painting in layers, so it can nod, grow and wear things. The paintings in `src/art/` are based on storybook pictures supplied by the family.
 
 Some files stay on the family computer (see `.gitignore`): the previous version in `_backup-v0.4/`, its pictures in `public/art/` and early planning notes.
 

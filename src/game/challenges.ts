@@ -9,7 +9,6 @@ export const challengeList:ChallengeInfo[]=[
  {id:'ride',activity:'ride',icon:'🚀',name:['Der Zauberflug','飞行故事舞'],story:['Eine Geschichte zum Mittanzen.','跟着故事一起跳。']},
  {id:'craft',activity:'craft',icon:'👑',name:['Die Kronenwerkstatt','皇冠工坊'],story:['Bastelt eure Papierkrone.','一起做纸皇冠。']},
  {id:'wheel',activity:'wheel',icon:'🎠',name:['Das Zauberrad','魔法大转盘'],story:['Drehen und überraschen lassen.','转一转，有惊喜。']},
- {id:'cake',activity:'cake',icon:'🎂',name:['Der Zauberkuchen','魔法蛋糕'],story:['Erdbeeren und Sterne regnen lassen.','让草莓和星星掉下来。']},
 ];
 export const challengeInfo=(id:Challenge):ChallengeInfo=>{
  const info=challengeList.find(x=>x.id===id);

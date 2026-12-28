@@ -5,10 +5,25 @@
 .name-art small{display:block;font-size:.3em;letter-spacing:.2em;color:#ffedc6;text-shadow:0 1px 10px #5b2347;margin-bottom:.12em}
 .name-art i{display:inline-block;font-style:normal;letter-spacing:.04em;text-shadow:0 0 34px #ffd99a,0 0 12px #fff3d0,0 4px 18px #5b2347d9;animation:letters 4.6s calc(var(--i)*.35s) ease-in-out infinite}
 .finale-wishes .name-art,.finale-candles .name-art,.finale-song .name-art{font-size:clamp(42px,min(10vw,10.5vh),104px)}
-.finale-cake{height:100%;min-height:200px;display:grid;place-items:end center;grid-template:minmax(0,1fr)/minmax(0,1fr);animation:rise 1.8s var(--ease) both}
-.finale-cake svg{height:100%;width:min(60vh,88vw);max-height:54vh;min-height:0;filter:drop-shadow(0 0 34px #ffe3b599) drop-shadow(0 14px 20px #4a1f3a55)}
-.candle{outline-offset:6px}.finale-candles .candle.lit{cursor:pointer}
+.finale-cake{width:100%;container-type:size;height:100%;min-height:200px;display:grid;place-items:end center;grid-template:minmax(0,1fr)/minmax(0,1fr);animation:rise 1.8s var(--ease) both}
 .flame{pointer-events:none;animation:flame .9s ease-in-out infinite alternate}
+.cake-table{height:100%;width:100%;display:flex;justify-content:center;align-items:end;gap:2vw}
+.big-cake{position:relative;flex:none;height:min(98cqh,100cqw);aspect-ratio:400/372;filter:drop-shadow(0 0 34px #ffe3b599)}.big-cake>img{width:100%;height:100%;display:block;pointer-events:none}
+.on-cake{position:absolute;translate:-50% -100%;transition:left .35s var(--ease),top .45s cubic-bezier(.4,1.7,.6,1);touch-action:none;animation:land .5s var(--ease) both}.on-cake>span,.on-cake .foal,.on-cake .spirit,.on-cake .wax{display:block;width:100%}.on-cake .spirit{height:auto}
+.on-cake.topping-item{width:10.5%}.on-cake.little-foal{width:19%}.on-cake.candle{width:10%}.on-cake .wax{overflow:visible}
+.on-cake.topping-item>span{animation:wiggle 1.8s ease-in-out infinite alternate;filter:drop-shadow(0 2px 3px #4a1f3a59)}.on-cake:nth-child(2n)>span{animation-delay:-.7s}.on-cake:nth-child(3n)>span{animation-delay:-1.2s}
+.on-cake.little-foal>span{animation:tiny-hop 1.6s ease-in-out infinite}@keyframes tiny-hop{0%,60%,100%{transform:none}80%{transform:translateY(-9%) rotate(-2deg)}}
+.on-cake>.hopping,.on-cake.topping-item>.hopping{animation:big-hop .9s var(--ease) both}@keyframes big-hop{35%{transform:translateY(-90%) rotate(180deg)}70%{transform:translateY(0) rotate(360deg) scale(1.12,.86)}100%{transform:rotate(360deg)}}
+@keyframes land{0%{transform:translateY(-70%) scale(1.5);opacity:0}}
+.editing .on-cake{pointer-events:auto;cursor:grab}.on-cake.held{transition:none;animation:none;cursor:grabbing;filter:drop-shadow(0 12px 10px #4a1f3a80)}.on-cake.held>span{scale:1.25}
+.finale-candles .candle.lit{pointer-events:auto;cursor:pointer}
+.shelf{align-self:center;display:grid;grid-template-columns:1fr 1fr;gap:1.4vh;width:min(24vw,30cqh + 6vw)}.shelf>*{touch-action:none}
+.source{position:relative;aspect-ratio:1;min-width:0;min-height:0;grid-template:minmax(0,1fr)/minmax(0,1fr);display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#fffaf0f5 45%,#fbe3dce0);border:1px solid #dcb487;box-shadow:0 7px 20px #4a1f3a59,inset 0 0 0 5px #fff8ef,inset 0 0 0 6px #ecc9ae;cursor:grab;transition:scale .2s var(--ease)}.source:hover{scale:1.06}.source:active{scale:.9}
+.source>*{pointer-events:none}.source .spirit{width:66%;height:66%}.source .foal{width:84%;margin-top:-10%}.source .wax{width:33%;height:auto;overflow:visible}
+.source small{position:absolute;bottom:-6%;max-width:125%;padding:0 .7em .1em;border-radius:99px;background:linear-gradient(170deg,#d97d97,#a8466a);color:#fff8ef;font:600 clamp(12px,1.9vh,20px)/1.4 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.left-over{position:absolute;right:-4%;top:-4%;width:36%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#e0b264;color:var(--ink);font:700 clamp(15px,2.6vh,28px)/1 var(--display)}.source .tap{left:44%;top:52%}
+.app:has(.finale-deco) .hero{opacity:0;pointer-events:none;transition:opacity .5s}.app:has(.finale-deco) .hero *{pointer-events:none}
+.finale-deco .name-art{font-size:clamp(30px,6vh,62px)}.finale-deco .shout b{font-size:clamp(28px,5.4vh,60px)}.finale-deco .game-foot{gap:.6vh}.finale-deco .go{width:clamp(62px,9.5vh,100px)}
 .smoke{animation:smoke 2.4s ease-out both}
 .parade{list-style:none;padding:12px 24px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px}
 .parade li{display:grid;justify-items:center;font:600 17px/1.25 var(--display)}.parade .avatar{width:clamp(44px,6.4vh,66px)}.parade b{color:#8a5420}
@@ -31,9 +46,11 @@
 @keyframes flame{0%{transform:scale(.95,.92) rotate(-3deg)}100%{transform:scale(1.03,1.07) rotate(3deg)}}
 @keyframes smoke{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-26px)}}
 @keyframes unfold{0%{transform:perspective(900px) rotateX(-50deg) translateY(-30px);opacity:0}}
-@media(max-width:760px){.blessers{max-width:100%}.balloon{width:min(19vw,11vh)}.blesser b{font-size:14px;padding-inline:8px}.parade{gap:6px 10px;padding:8px 10px}.parade li{font-size:13px}.parade .avatar{width:38px}}
+@media(max-width:760px){.cake-table{flex-direction:column;align-items:center;justify-content:end;gap:1.6vh}.big-cake{height:auto;width:min(100cqw,86cqh)}.editing .big-cake{width:min(88cqw,58cqh);order:-1}.shelf{display:flex;flex-wrap:wrap;justify-content:center;width:100%;gap:8px;align-self:auto}.source{width:min(13.2vw,8.4vh)}.source small{font-size:11px}
+.blessers{max-width:100%}.balloon{width:min(19vw,11vh)}.blesser b{font-size:14px;padding-inline:8px}.parade{gap:6px 10px;padding:8px 10px}.parade li{font-size:13px}.parade .avatar{width:38px}}
 @media(max-height:560px) and (min-width:761px){
- .name-art,.finale-wishes .name-art,.finale-candles .name-art,.finale-song .name-art{font-size:34px}.finale-cake,.finale-cake svg{min-height:0}
- .parade{padding:5px 14px;gap:2px 14px;flex-wrap:nowrap}.parade li{font-size:12px;line-height:1.1;text-align:center}.parade .avatar{width:34px}.lyrics{padding:6px 30px;font-size:16px;line-height:1.35}
+ .shelf{grid-template-columns:repeat(3,1fr);width:27vw;gap:6px}.source small{font-size:10px}.finale-deco .name-art small{display:none}
+
+ .name-art,.finale-wishes .name-art,.finale-candles .name-art,.finale-song .name-art{font-size:34px}.finale-cake, .parade{padding:5px 14px;gap:2px 14px;flex-wrap:nowrap}.parade li{font-size:12px;line-height:1.1;text-align:center}.parade .avatar{width:34px}.lyrics{padding:6px 30px;font-size:16px;line-height:1.35}
  .letter{padding:14px 28px;gap:4px;font-size:15px;line-height:1.4}.blessers{gap:4px 14px}.balloon{width:54px}.blesser{gap:6px}.blesser b{font-size:12px}.group-photo{font-size:15px}.letter-wrap{gap:6px}
 }
