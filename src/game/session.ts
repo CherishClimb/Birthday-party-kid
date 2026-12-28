@@ -45,8 +45,8 @@ export type Phase='demo'|'dance'|'settle'|'bloom';
 export type Activity='sound'|'hunt'|'dance'|'wheel'|'craft'|'snack'|'ride';
 export type Challenge=Exclude<Activity,'dance'>|'leaders'|'partners';
 export type Screen='home'|'run'|'play'|'finale'|'sound'|'hunt'|'wheel'|'craft'|'snack'|'ride';
-export const DEFAULT_PROGRAM:Challenge[]=['sound','leaders','snack','partners','hunt','ride'];
-export const ALL_CHALLENGES:Challenge[]=['sound','leaders','snack','partners','hunt','ride','craft','wheel'];
+export const DEFAULT_PROGRAM:Challenge[]=['sound','leaders','snack','partners','hunt','ride','wheel'];
+export const ALL_CHALLENGES:Challenge[]=['sound','leaders','snack','partners','hunt','ride','wheel','craft'];
 export const PAUSABLE:readonly Screen[]=['run','play','wheel','hunt','sound','craft','snack','ride'];
 /** The unicorn a child has fed: which one, the colour of its mane, what it wears, and what the super fruit did: size from -2 to 2, round or flying. */
 export interface Pet{look:number;mane:string;charm:string;size:number;shape:''|'round'|'fly';}

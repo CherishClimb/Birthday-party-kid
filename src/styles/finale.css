@@ -10,7 +10,7 @@
 .cake-table{height:100%;width:100%;display:flex;justify-content:center;align-items:end;gap:2vw}
 .big-cake{position:relative;flex:none;height:min(98cqh,100cqw);aspect-ratio:400/372;filter:drop-shadow(0 0 34px #ffe3b599)}.big-cake>img{width:100%;height:100%;display:block;pointer-events:none}
 .on-cake{position:absolute;translate:-50% -100%;transition:left .35s var(--ease),top .45s cubic-bezier(.4,1.7,.6,1);touch-action:none;animation:land .5s var(--ease) both}.on-cake>span,.on-cake .foal,.on-cake .spirit,.on-cake .wax{display:block;width:100%}.on-cake .spirit{height:auto}
-.on-cake.topping-item{width:10.5%}.on-cake.little-foal{width:19%}.on-cake.candle{width:10%}.on-cake .wax{overflow:visible}
+.on-cake.topping-item{width:10.5%}.on-cake[data-what='🍬']{width:20%}.on-cake[data-what='🍬']>span{animation-duration:3.4s;filter:none}.on-cake[data-what='🦋']{width:12.5%}.on-cake.little-foal{width:19%}.on-cake.candle{width:10%}.on-cake .wax{overflow:visible}
 .on-cake.topping-item>span{animation:wiggle 1.8s ease-in-out infinite alternate;filter:drop-shadow(0 2px 3px #4a1f3a59)}.on-cake:nth-child(2n)>span{animation-delay:-.7s}.on-cake:nth-child(3n)>span{animation-delay:-1.2s}
 .on-cake.little-foal>span{animation:tiny-hop 1.6s ease-in-out infinite}@keyframes tiny-hop{0%,60%,100%{transform:none}80%{transform:translateY(-9%) rotate(-2deg)}}
 .on-cake>.hopping,.on-cake.topping-item>.hopping{animation:big-hop .9s var(--ease) both}@keyframes big-hop{35%{transform:translateY(-90%) rotate(180deg)}70%{transform:translateY(0) rotate(360deg) scale(1.12,.86)}100%{transform:rotate(360deg)}}
@@ -46,9 +46,9 @@
 @keyframes flame{0%{transform:scale(.95,.92) rotate(-3deg)}100%{transform:scale(1.03,1.07) rotate(3deg)}}
 @keyframes smoke{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-26px)}}
 @keyframes unfold{0%{transform:perspective(900px) rotateX(-50deg) translateY(-30px);opacity:0}}
-@media(max-width:760px){.cake-table{flex-direction:column;align-items:center;justify-content:end;gap:1.6vh}.big-cake{height:auto;width:min(100cqw,86cqh)}.editing .big-cake{width:min(88cqw,58cqh);order:-1}.shelf{display:flex;flex-wrap:wrap;justify-content:center;width:100%;gap:8px;align-self:auto}.source{width:min(13.2vw,8.4vh)}.source small{font-size:11px}
+@media(max-width:760px) and (orientation:portrait){.cake-table{flex-direction:column;align-items:center;justify-content:end;gap:1.6vh}.big-cake{height:auto;width:min(100cqw,86cqh)}.editing .big-cake{width:min(88cqw,58cqh);order:-1}.shelf{display:flex;flex-wrap:wrap;justify-content:center;width:100%;gap:8px;align-self:auto}.source{width:min(13.2vw,8.4vh)}.source small{font-size:11px}
 .blessers{max-width:100%}.balloon{width:min(19vw,11vh)}.blesser b{font-size:14px;padding-inline:8px}.parade{gap:6px 10px;padding:8px 10px}.parade li{font-size:13px}.parade .avatar{width:38px}}
-@media(max-height:560px) and (min-width:761px){
+@media(max-height:560px) and (orientation:landscape){
  .shelf{grid-template-columns:repeat(3,1fr);width:27vw;gap:6px}.source small{font-size:10px}.finale-deco .name-art small{display:none}
 
  .name-art,.finale-wishes .name-art,.finale-candles .name-art,.finale-song .name-art{font-size:34px}.finale-cake, .parade{padding:5px 14px;gap:2px 14px;flex-wrap:nowrap}.parade li{font-size:12px;line-height:1.1;text-align:center}.parade .avatar{width:34px}.lyrics{padding:6px 30px;font-size:16px;line-height:1.35}

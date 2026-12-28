@@ -1,7 +1,7 @@
 import type {Bi} from './session.ts';
-/** Something on the birthday cake: a picture, a 'candle' or 'foal:<child id>'. It stands on x/y; the painting measures 400 × 372. */
+/** Everything here can also be bought for the real cake. Something on the birthday cake: a picture, a 'candle' or 'foal:<child id>'. It stands on x/y; the painting measures 400 × 372. */
 export interface CakeItem{id:number;what:string;x:number;y:number;}
-export const TOPPINGS:readonly {icon:string;name:Bi}[]=[{icon:'🍓',name:['Erdbeere','草莓']},{icon:'🫐',name:['Brombeere','黑莓']},{icon:'🌼',name:['Gänseblümchen','小雏菊']},{icon:'🌸',name:['Blüte','花瓣']},{icon:'⭐',name:['Stern','星星']},{icon:'🦋',name:['Schmetterling','蝴蝶']}];
+export const TOPPINGS:readonly {icon:string;name:Bi}[]=[{icon:'🍎',name:['Apfelstück','小苹果块']},{icon:'🍓',name:['Erdbeere','草莓']},{icon:'🍬',name:['Einhorn-Streusel','独角兽碎糖']},{icon:'⭐',name:['Zuckerstern','糖星星']},{icon:'🦋',name:['Schmetterling','蝴蝶']}];
 /** The upper edge of the cake above each point: things let go in the air fall down to it. */
 const edge=(x:number)=>x>=140&&x<=260?90:x>=100&&x<=300?152:230;
 /** Where something comes to rest, or null when it was put back beside the cake. */

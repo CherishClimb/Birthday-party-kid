@@ -68,7 +68,7 @@ export function RunScene({destination,frozen,short,reduced,stopName,onLand,onLan
     const x=c.x+(f.at-r.dist)*100*vh,y=innerHeight-(f.height+Math.sin(r.time*3+i)*1.4)*vh;
     el.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
     el.style.visibility=x<-120||x>innerWidth+160?'hidden':'visible';
-    if(!r.done&&Math.abs(x-c.x)<19*vh&&Math.abs(y-c.y)<14*vh)collect(i);
+    if(!r.done&&Math.abs(x-c.x)<22*vh&&Math.abs(y-c.y)<17*vh)collect(i);
    });
    raf=requestAnimationFrame(frame);
   };

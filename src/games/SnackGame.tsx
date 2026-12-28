@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useRef,useState,type CSSProperties} from 'react';
 import {completeActivity,newPet,type Person,type Pet} from '../game/session';
-import {CHARMS,berries,taste,type Fruit} from '../game/content';
+import {CHARMS,taste,treats,type Fruit} from '../game/content';
 import {GameShell,Go,Shout,StarGivers,Tap,players,recordKey,type GameProps} from '../app/parts';
 import {personName} from '../app/settings';
 import {useLang} from '../app/lang';
@@ -51,7 +51,7 @@ export function SnackGame({s,setS,people,frozen,muted}:GameProps&{muted:boolean}
  if(step==='intro')return <GameShell title={l('Die Beerenwiese','魔法浆果草地')} className="snack-game" say={<Shout text={['Hunger!','好饿呀！']} muted={muted}/>} actions={<Go label={l('Füttern!','开始喂！')} onClick={()=>{setStep('choose');sfx.magic();}}/>}><span/></GameShell>;
  return <GameShell title={l('Mein Einhorn','我的独角兽')} className={`snack-game at-${step}`}
   say={<>{step==='choose'?<Shout text={[personName(kid,people,false),personName(kid,people,true)]}/>:null}
-   {step==='feed'&&<div className="feeding"><div className="bowl">{berries.map((f,i)=><button type="button" key={f.icon} className="fruit" style={{animationDelay:`${i*-.4}s`}} aria-label={t(f.name)} onClick={e=>feed(f,e.currentTarget)}><Spirit icon={f.icon}/></button>)}{!bites&&<Tap/>}</div>
+   {step==='feed'&&<div className="feeding"><div className="bowl">{treats.map((f,i)=><button type="button" key={f.icon} className="fruit" style={{animationDelay:`${i*-.4}s`}} aria-label={t(f.name)} onClick={e=>feed(f,e.currentTarget)}><Spirit icon={f.icon}/></button>)}{!bites&&<Tap/>}</div>
     <div className={`charms ${bites?'':'asleep'}`}>{CHARMS.map(c=><button type="button" key={c} disabled={!bites} aria-pressed={pet?.charm===c} aria-label={c} className={`tray-item ${pet?.charm===c?'on':''}`} onClick={()=>{sfx.star(CHARMS.indexOf(c)*2);setPet(old=>old&&{...old,charm:old.charm===c?'':c});}}><Spirit icon={c}/></button>)}<Go icon="check" label={l('Fertig!','好啦！')} onClick={()=>{if(bites)done();}}/></div></div>}</>}
   actions={step==='choose'&&fed.length>0&&<Go soft icon="next" label={l('Genug gefüttert','不喂了，继续')} onClick={()=>setS(old=>({...old,activityIndex:1}))}/>}>
   <div className="queue" role="group" aria-label={l('Wer ist dran?','轮到谁啦？')}>{kids.map(p=><button type="button" key={p.id} aria-label={nameOf(p)} aria-pressed={p.id===kid.id} className={`${p.id===kid.id?'now':''} ${s.herd[p.id]?'done':''}`} onClick={()=>turn(p.id)}><Avatar id={p.id} color={p.color}/></button>)}</div>

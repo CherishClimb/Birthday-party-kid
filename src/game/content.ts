@@ -61,9 +61,10 @@ export const destinations:Destination[]=[
 
 /** Super fruit: each one colours mane and tail and does something to the unicorn. */
 export interface Fruit{icon:string;mane:string;name:Bi;text:Bi;does:'grow'|'shrink'|'round'|'spin'|'fly';}
-export const berries:readonly Fruit[]=[
- {icon:'🍓',mane:'rose',does:'grow',name:['Riesen-Erdbeere','变大草莓'],text:['Groß!','变大！']},{icon:'🫐',mane:'violet',does:'shrink',name:['Zwergen-Beere','变小黑莓'],text:['Klein!','变小！']},
- {icon:'🌰',mane:'amber',does:'round',name:['Kugel-Nuss','圆滚滚榛子'],text:['Kugelrund!','圆滚滚！']},{icon:'🌼',mane:'gold',does:'spin',name:['Wirbel-Blume','转圈圈小花'],text:['Purzelbaum!','翻跟头！']},{icon:'🌸',mane:'rainbow',does:'fly',name:['Flug-Blüte','飞飞花'],text:['Fliegen!','飞起来！']},
+export const treats:readonly Fruit[]=[
+ {icon:'🍪',mane:'amber',does:'round',name:['Kugel-Keks','圆滚滚饼干'],text:['Kugelrund!','圆滚滚！']},{icon:'🫐',mane:'violet',does:'shrink',name:['Zwergen-Beere','变小浆果'],text:['Klein!','变小！']},
+ {icon:'🍒',mane:'rainbow',does:'spin',name:['Wirbel-Kirsche','转圈圈樱桃'],text:['Purzelbaum!','翻跟头！']},{icon:'🍌',mane:'gold',does:'fly',name:['Flug-Banane','飞飞香蕉'],text:['Fliegen!','飞起来！']},
+ {icon:'🧁',mane:'rose',does:'grow',name:['Riesen-Muffin','变大松饼'],text:['Groß!','变大！']},
 ];
 export function taste(pet:Pet,f:Fruit):Pet{
  return {...pet,mane:f.mane,size:Math.max(-2,Math.min(2,pet.size+(f.does==='grow'?1:f.does==='shrink'?-1:0))),shape:f.does==='round'?'round':f.does==='fly'?'fly':f.does==='spin'?'':pet.shape};

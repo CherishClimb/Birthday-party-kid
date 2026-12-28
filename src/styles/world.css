@@ -64,7 +64,7 @@
 @keyframes wiggle{0%{transform:rotate(-9deg)}100%{transform:rotate(9deg) translateY(-6%)}}
 @keyframes rays{to{transform:translateX(5vw) skewX(3deg)}}
 
-@media(max-width:760px){
+@media(max-width:760px) and (orientation:portrait){
  .hero-home{--w:min(100vw,48vh);--x:calc(50vw - var(--w)*.52);--y:42vh}
  .hero-run{--w:min(68vw,36vh);--x:-3vw;--y:17vh}
  .hero-fly{--w:min(80vw,44vh);--x:-8vw;--y:44vh}
@@ -73,7 +73,7 @@
  .landmark{height:34vh;right:2vw;bottom:44vh}.app.screen-finale .landmark,.mark-finale{height:62vh;bottom:24vh;right:calc(50vw - 35.5vh)}
  .plate-berries{--px:.56}.run-hint{position:absolute;left:50%;bottom:4vh;translate:-50%;pointer-events:none;animation:dawn 1s}
 }
-@media(max-height:560px) and (min-width:761px){.hero-home{--w:80vh;--y:23vh}}
+@media(max-height:560px) and (orientation:landscape){.hero-home{--w:80vh;--y:23vh}}
 /* Reduced motion: she still floats there, but nothing swings or scrolls. */
 .calm *,.calm *::before,.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 .frozen .world *,.frozen .hero *{animation-play-state:paused}.frozen .world .plate,.frozen .world .scenery-slot{animation-play-state:running}

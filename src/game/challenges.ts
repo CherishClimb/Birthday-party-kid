@@ -7,8 +7,8 @@ export const challengeList:ChallengeInfo[]=[
  {id:'partners',activity:'dance',danceIndex:1,icon:'🪞',name:['Der Zauberspiegel','魔镜舞'],story:['Einer macht vor, der andere nach.','一个人做，另一个人学。']},
  {id:'hunt',activity:'hunt',icon:'🌈',name:['Die Farbensuche','彩虹找颜色'],story:['Findet die Farbe im Zimmer.','在房间里找到这个颜色。']},
  {id:'ride',activity:'ride',icon:'🚀',name:['Der Zauberflug','飞行故事舞'],story:['Eine Geschichte zum Mittanzen.','跟着故事一起跳。']},
- {id:'craft',activity:'craft',icon:'👑',name:['Die Kronenwerkstatt','皇冠工坊'],story:['Bastelt eure Papierkrone.','一起做纸皇冠。']},
  {id:'wheel',activity:'wheel',icon:'🎠',name:['Das Zauberrad','魔法大转盘'],story:['Drehen und überraschen lassen.','转一转，有惊喜。']},
+ {id:'craft',activity:'craft',icon:'👑',name:['Die Kronenwerkstatt','皇冠工坊'],story:['Bastelt eure Papierkrone.','一起做纸皇冠。']},
 ];
 export const challengeInfo=(id:Challenge):ChallengeInfo=>{
  const info=challengeList.find(x=>x.id===id);

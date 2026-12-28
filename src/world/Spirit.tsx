@@ -2,7 +2,7 @@ import {memo} from 'react';
 import {art} from '../art';
 
 /** Things that exist as paintings; everything else is drawn as a figure of rose and gold light. */
-const PAINTED:Record<string,string>={'🍓':'strawberry','🫐':'blackberry','🌼':'daisy','🌸':'blossom','🌰':'hazelnut','👑':'crown','🎂':'cake','🏰':'castle'};
+const PAINTED:Record<string,string>={'🍓':'strawberry','🫐':'blackberry','🌼':'daisy','🌸':'blossom','🍪':'biscuit','🍒':'cherry','🍌':'banana','🧁':'muffin','🍎':'apple','🍬':'sprinkles','⭐':'star','🦋':'butterfly','👑':'crown','🎂':'cake','🏰':'castle'};
 const cache=new Map<string,string>();
 /** The goose is a young emoji; older devices show a swan instead of an empty box. */
 const sketch=(icon:string)=>{const cv=document.createElement('canvas');cv.width=cv.height=24;const c=cv.getContext('2d',{willReadFrequently:true})!;c.font='18px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';c.fillText(icon,1,19);return c.getImageData(0,0,24,24).data.join();};

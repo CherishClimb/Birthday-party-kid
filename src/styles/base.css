@@ -116,7 +116,8 @@ button.chip{transition:transform .2s var(--ease)}button.chip:hover{transform:tra
 @keyframes bump{0%{transform:scale(1.8)}}
 @keyframes drop{0%{transform:translateY(-26px);opacity:0;filter:blur(8px)}}
 @keyframes pop{0%{transform:translateY(16px);opacity:0}}
-@media(max-width:760px){
+@media(max-width:760px){.program-grid{grid-template-columns:1fr 1fr;gap:10px}.program-card{padding:10px 8px 12px;border-radius:16px}.program-card .thumb{width:62px;height:62px}.program-card b{font-size:17px;margin-top:2px}.program-card small{display:none}.program-card>i{width:28px;height:28px;font-size:16px;right:6px;top:6px}}
+@media(max-width:760px) and (orientation:portrait){
  :root{--bar:108px}body{word-break:normal}:lang(zh) .logo{font-size:min(13.4vw,76px)}.bank{z-index:5}
  .home-actions{flex-wrap:wrap}.home-actions .btn{order:-1;margin:0 14vw;min-height:76px;font-size:36px}
  .logo{font-size:min(14.5vw,76px)}
@@ -127,6 +128,6 @@ button.chip{transition:transform .2s var(--ease)}button.chip:hover{transform:tra
  .roster-row{grid-template-columns:48px 1fr auto;row-gap:6px}
  .field{grid-template-columns:1fr}
 }
-@media(max-height:560px) and (min-width:761px){
+@media(max-height:560px) and (orientation:landscape){
  .logo{font-size:min(7vw,13vh)}.btn{min-height:44px}.btn.big{min-height:46px;font-size:18px;padding-inline:1.1em}.arrive-card{padding:16px 24px 6px;gap:4px;bottom:3vh}.bank-panel{gap:4px;padding:10px 16px}.bank-panel ul{grid-template-columns:1fr 1fr}.bank-panel{position:fixed;right:12px;top:calc(var(--bar) + 2px);width:min(620px,96vw)}
 }

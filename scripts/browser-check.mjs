@@ -1,11 +1,17 @@
 /** Plays the party in real Chrome, without a sound. Start `npm run preview -- --port 4174` first, or pass another address:
  *  node scripts/browser-check.mjs http://127.0.0.1:4174/ [folder for screenshots] [only jobs containing this text] */
-import {chromium} from 'playwright-core';import assert from 'node:assert/strict';import fs from 'node:fs/promises';
+import {chromium,webkit} from 'playwright-core';import assert from 'node:assert/strict';import fs from 'node:fs/promises';
 const url=process.argv[2]??'http://127.0.0.1:4174/',out=process.argv[3]??'test-results/v5';await fs.mkdir(out,{recursive:true});
 const people=[{id:'d',name:'Lina',kind:'child',age:2,leader:false,color:4},{id:'a',name:'Mia',kind:'child',age:4,leader:false,color:0},{id:'b',name:'Leo',kind:'child',age:6,leader:true,color:1},{id:'c',name:'Mama',kind:'adult',age:'adult',leader:false,color:2}];
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio','--autoplay-policy=no-user-gesture-required','--enable-gpu','--ignore-gpu-blocklist',...(process.platform==='win32'?['--use-angle=d3d11']:[])]});
-async function party(settings,size=[1280,800]){
- const context=await browser.newContext({viewport:{width:size[0],height:size[1]},serviceWorkers:'block'});await context.addInitScript(()=>{SpeechSynthesis.prototype.speak=()=>{};});const p=await context.newPage();p.setDefaultTimeout(35000);const errors=[];
+// BROWSER=webkit plays it in the engine of iPhone and iPad (after `npx playwright-core install webkit`).
+const safari=process.env.BROWSER==='webkit';
+const browser=safari?await webkit.launch():await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio','--autoplay-policy=no-user-gesture-required','--enable-gpu','--ignore-gpu-blocklist',...(process.platform==='win32'?['--use-angle=d3d11']:[])]});
+async function party(settings,size=[1280,800]){const touch=Math.min(...size)<500; // phones are played with real fingers
+ const context=await browser.newContext({viewport:{width:size[0],height:size[1]},serviceWorkers:'block',...(touch?{isMobile:true,hasTouch:true,deviceScaleFactor:2}:{})});await context.addInitScript(()=>{ // nothing may come out of the speakers
+  if(window.SpeechSynthesis)SpeechSynthesis.prototype.speak=()=>{};const join=AudioNode.prototype.connect,play=HTMLMediaElement.prototype.play;
+  AudioNode.prototype.connect=function(to,...a){if(to instanceof AudioDestinationNode){const off=this.context.createGain();off.gain.value=0;join.call(this,off);join.call(off,to);return to;}return join.call(this,to,...a);};
+  HTMLMediaElement.prototype.play=function(){this.muted=true;return play.call(this);};
+ });const p=await context.newPage();p.setDefaultTimeout(35000);const errors=[];
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>m.type()==='error'&&errors.push(m.text()));p.on('response',r=>r.status()>=400&&errors.push(`${r.status()} ${r.url()}`));
  await p.addInitScript(()=>{window.__music=[];const S=AudioBufferSourceNode.prototype,start=S.start,stop=S.stop;S.start=function(...a){if(this.loop)window.__music.push('on');return start.apply(this,a);};S.stop=function(...a){if(this.loop)window.__music.push('off');return stop.apply(this,a);};});
  await p.addInitScript(v=>{if(!localStorage.getItem('einhorn-party:settings:v3'))localStorage.setItem('einhorn-party:settings:v3',v);},JSON.stringify({people,name:'Mia',birthdayId:'a',muted:false,volume:.01,reduced:false,short:true,...settings}));
@@ -17,7 +23,7 @@ async function party(settings,size=[1280,800]){
   await el.evaluate(e=>{if(e.closest('dialog'))e.scrollIntoView({block:'center'});}); // only dialogs may scroll
   let why='';for(let i=0;i<25;i++){
    const r=await el.evaluate(e=>{const b=e.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2,top=document.elementFromPoint(x,y);return {x,y,ok:!!top&&(e.contains(top)||top.contains(e)&&top===e),top:top?.className?.toString?.()??'offscreen'};}).catch(()=>null);
-   if(r?.ok){await p.mouse.click(r.x,r.y);return;}why=r?.top??'gone';await p.waitForTimeout(100);
+   if(r?.ok){await (touch?p.touchscreen.tap(r.x,r.y):p.mouse.click(r.x,r.y));return;}why=r?.top??'gone';await p.waitForTimeout(100);
   }assert.fail(`cannot tap ${target} at ${size}: covered by "${why}"`);
  };
  const stars=async id=>Object.values((await state()).participation).filter(x=>x.includes(id)).length;
@@ -43,7 +49,7 @@ const play={
    await g.p.locator('.stable').waitFor();await g.p.waitForTimeout(700);assert.equal(await g.p.locator('.stable button').count(),kids+1-i,'nobody gets a unicorn twice');if(!i)await shot('choose');
    await g.tap(g.p.locator('.stable button').nth(i%2));await g.p.locator('.charms.asleep').waitFor();
    const big=()=>g.p.locator('.big-foal .foal-size').evaluate(e=>e.getBoundingClientRect().width);await g.p.waitForTimeout(900);const was=await big();
-   if(i<2){for(let n=0;n<2;n++){await g.tap(i?'变小黑莓':'变大草莓');await g.p.waitForTimeout(2300);}const now=await big();assert.ok(i?now<was*.7:now>was*1.3,`super fruit changes the size (${Math.round(was)} → ${Math.round(now)})`);}
+   if(i<2){for(let n=0;n<2;n++){await g.tap(i?'变小浆果':'变大松饼');await g.p.waitForTimeout(2300);}const now=await big();assert.ok(i?now<was*.7:now>was*1.3,`super fruit changes the size (${Math.round(was)} → ${Math.round(now)})`);}
    else await g.tap(g.p.locator('.fruit').nth(4));await g.p.locator('.charms:not(.asleep)').waitFor();await g.tap(g.p.locator('.charms .tray-item').nth(i%4));await g.p.waitForTimeout(500);if(!i)await shot('dressed');
    await go(g,'check');await g.p.locator('.name-ribbon').waitFor();if(!i){await g.p.waitForTimeout(700);await shot('named');}
   }
@@ -110,16 +116,13 @@ async function layouts(size){ // Main actions stay reachable on other screens, i
  const wide=await g.p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.ok(wide<=0,`overflow ${wide}`);
 }
 const jobs={
- 'whole party':async()=>{const g=await journey(['sound','leaders','snack','partners','hunt','ride'],[1280,800],{short:false});await finale(g);await g.close();},
+ 'whole party':async()=>{const g=await journey(['sound','leaders','snack','partners','hunt','ride','wheel'],[1280,800],{short:false});await finale(g);await g.close();},
  'less motion':async()=>{const g=await journey(['sound','hunt'],[1024,768],{reduced:true});await g.close();},
- 'feeding + finale, phone':async()=>{const g=await journey(['snack','craft'],[390,844]);await finale(g);await g.close();},
- 'feeding, landscape phone':async()=>{const g=await journey(['snack'],[844,390]);await g.close();},
- 'sound + hunt, small phone':async()=>{const g=await journey(['sound','hunt'],[360,640]);await g.close();},
- 'story flight, phone':async()=>{const g=await journey(['ride'],[390,844]);await g.close();},
- 'freeze dance, small phone':async()=>{const g=await journey(['leaders'],[360,640]);await g.close();},
- 'mirror dance, tablet':async()=>{const g=await journey(['partners'],[820,1180]);await g.close();},
- 'wheel':async()=>{const g=await journey(['wheel']);await g.close();},
- ...Object.fromEntries([[1920,1080],[1024,768],[844,390],[360,640]].map(size=>[`layout ${size.join('×')}`,()=>layouts(size)])),
+ // Every game on a phone, upright and sideways, in the space that is left between the bars of the browser.
+ ...Object.fromEntries([[390,664],[667,331]].flatMap(size=>[['sound','leaders','snack'],['partners','hunt','wheel'],['ride','craft']].map((program,i)=>[`phone ${size.join('×')}: ${program.join(' + ')}${i===2?' + finale':''}`,async()=>{const g=await journey(program,size);if(i===2)await finale(g);await g.close();}]))),
+ 'small phone':async()=>{const g=await journey(['sound','hunt'],[360,560]);await g.close();},
+ 'mirror dance + wheel, tablet':async()=>{const g=await journey(['partners','wheel'],[820,1180]);await g.close();},
+ ...Object.fromEntries([[1920,1080],[1024,768],[844,340],[360,640]].map(size=>[`layout ${size.join('×')}`,()=>layouts(size)])),
 };
 const only=process.argv[4]?.split(',');const names=Object.keys(jobs).filter(n=>!only||only.some(x=>n.includes(x)));let failed=0;
 await Promise.all([0,1,2,3].map(async()=>{for(let n;(n=names.shift());){const t=Date.now();try{await jobs[n]();console.log(`PASS ${n} (${Math.round((Date.now()-t)/1000)}s)`);}catch(e){failed++;console.log(`FAIL ${n}: ${e.message.split('\n').slice(0,3).join(' ')}`);}}}));

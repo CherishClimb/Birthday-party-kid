@@ -31,7 +31,8 @@ Stars are given by the host: for a right answer, for joining in, or at any momen
 | Magic mirror | mum and little one, friend and friend: the one with the star leads, then they swap; five stamps, five high fives, a hug |
 | Colour hunt | find something in that colour in the room; each colour lights a band of the rainbow |
 | Story flight | space, sea or dinosaurs; seven scenes to dance, each with its own music |
-| Crown workshop, birthday wheel | optional extras |
+| Birthday wheel | children take turns; twelve tasks around the birthday child |
+| Crown workshop | optional extra |
 | Birthday castle | everyone decorates the cake together, then song, candles, wishes and a letter |
 
 ## Files
@@ -55,7 +56,7 @@ The second one plays every game and the finale and checks phone, tablet, laptop 
 
 ## Credits
 
-Background music `public/audio/einhorn-groove.mp3` is an original instrumental made for this game, and so are the loops for the movement games and the feeding (`freeze`, `mirror`, `feed`, `story-*`); "Happy Birthday" and the sound effects are generated in the browser. The animal voices are CC0, see [CREDITS.md](./public/sounds/CREDITS.md). Fonts: Alegreya and LXGW WenKai (SIL Open Font License 1.1, texts in `src/fonts/`). `storybook.woff2` is a subset of LXGW WenKai Medium: if a new Chinese character looks different from the others, it is missing there. The little unicorn (`kid-*.webp`) is assembled from the family's painting in layers, so it can nod, grow and wear things. The paintings in `src/art/` are based on storybook pictures supplied by the family.
+Background music `public/audio/einhorn-groove.mp3` is an original instrumental made for this game, and so are the loops for the movement games and the feeding (`freeze`, `mirror`, `feed`, `story-*`); "Happy Birthday" and the sound effects are generated in the browser. The animal voices are CC0, see [CREDITS.md](./public/sounds/CREDITS.md). Fonts: Alegreya and LXGW WenKai (SIL Open Font License 1.1, texts in `src/fonts/`). `storybook.woff2` is a subset of LXGW WenKai Medium: if a new Chinese character looks different from the others, it is missing there. The little unicorn (`kid-*.webp`) is assembled from the family's painting in layers, so it can nod, grow and wear things. The snacks and cake decorations come from public-domain pictures, see [src/art/CREDITS.md](./src/art/CREDITS.md). The other paintings in `src/art/` are based on storybook pictures supplied by the family.
 
 Some files stay on the family computer (see `.gitignore`): the previous version in `_backup-v0.4/`, its pictures in `public/art/` and early planning notes.
 
