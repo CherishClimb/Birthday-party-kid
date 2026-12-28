@@ -90,6 +90,7 @@ async function journey(program,size,settings={}){
 }
 async function finale(g){
  await g.shot(`${g.tag}-castle`);await g.tap('去装饰蛋糕！');await g.p.waitForTimeout(1300);
+ const outside=await g.p.evaluate(()=>[...document.querySelectorAll('.source,.big-cake,.go')].filter(e=>{const b=e.getBoundingClientRect();return b.left<-1||b.top<0||b.right>innerWidth+1||b.bottom>innerHeight+1;}).map(e=>e.className));assert.deepEqual(outside,[],'cake and trays are all on the screen');
  const on=k=>g.p.locator(`.on-cake${k}`),centre=async x=>{const b=await x.boundingBox();return [b.x+b.width/2,b.y+b.height/2];};
  for(let i=0;i<4;i++)await g.tap(g.p.locator('.source-candle'));assert.equal(await on('.candle').count(),4,'they put the candles on themselves');
  const foals=await g.p.locator('.source-little-foal').count();for(let i=0;i<foals;i++)await g.tap(g.p.locator('.source-little-foal').first());assert.equal(await on('.little-foal').count(),foals,'every little unicorn stands on the cake');
@@ -120,8 +121,8 @@ const jobs={
  'less motion':async()=>{const g=await journey(['sound','hunt'],[1024,768],{reduced:true});await g.close();},
  // Every game on a phone, upright and sideways, in the space that is left between the bars of the browser.
  ...Object.fromEntries([[390,664],[667,331]].flatMap(size=>[['sound','leaders','snack'],['partners','hunt','wheel'],['ride','craft']].map((program,i)=>[`phone ${size.join('×')}: ${program.join(' + ')}${i===2?' + finale':''}`,async()=>{const g=await journey(program,size);if(i===2)await finale(g);await g.close();}]))),
- 'small phone':async()=>{const g=await journey(['sound','hunt'],[360,560]);await g.close();},
- 'mirror dance + wheel, tablet':async()=>{const g=await journey(['partners','wheel'],[820,1180]);await g.close();},
+ 'small phone':async()=>{const g=await journey(['sound','craft'],[360,560]);await finale(g);await g.close();},
+ ...Object.fromEntries([['sound','leaders','snack'],['partners','hunt','wheel'],['craft']].map((program,i)=>[`upright tablet: ${program.join(' + ')}${i===2?' + finale':''}`,async()=>{const g=await journey(program,[820,1180]);if(i===2)await finale(g);await g.close();}])),
  ...Object.fromEntries([[1920,1080],[1024,768],[844,340],[360,640]].map(size=>[`layout ${size.join('×')}`,()=>layouts(size)])),
 };
 const only=process.argv[4]?.split(',');const names=Object.keys(jobs).filter(n=>!only||only.some(x=>n.includes(x)));let failed=0;

@@ -1,5 +1,5 @@
 .finale{position:absolute;inset:var(--bar) 0 0;z-index:8;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);justify-items:center;gap:1vh;padding:0 16px 2.4vh;overflow:hidden auto}
-.finale-letter{grid-template-rows:1fr}
+.finale-letter{grid-template-rows:1fr}.finale-arrive{grid-template-rows:auto minmax(0,1fr)}.finale-arrive .game-foot{align-self:stretch;grid-template-rows:auto auto minmax(0,1fr)}.finale-arrive .actions{align-self:end}
 .finale>*{pointer-events:none}.finale button,.finale .card,.finale .candle{pointer-events:auto}
 .name-art{text-align:center;color:#fffaf0;font-size:clamp(50px,min(12vw,14vh),150px);line-height:1}
 .name-art small{display:block;font-size:.3em;letter-spacing:.2em;color:#ffedc6;text-shadow:0 1px 10px #5b2347;margin-bottom:.12em}
@@ -10,14 +10,14 @@
 .cake-table{height:100%;width:100%;display:flex;justify-content:center;align-items:end;gap:2vw}
 .big-cake{position:relative;flex:none;height:min(98cqh,100cqw);aspect-ratio:400/372;filter:drop-shadow(0 0 34px #ffe3b599)}.big-cake>img{width:100%;height:100%;display:block;pointer-events:none}
 .on-cake{position:absolute;translate:-50% -100%;transition:left .35s var(--ease),top .45s cubic-bezier(.4,1.7,.6,1);touch-action:none;animation:land .5s var(--ease) both}.on-cake>span,.on-cake .foal,.on-cake .spirit,.on-cake .wax{display:block;width:100%}.on-cake .spirit{height:auto}
-.on-cake.topping-item{width:10.5%}.on-cake[data-what='🍬']{width:20%}.on-cake[data-what='🍬']>span{animation-duration:3.4s;filter:none}.on-cake[data-what='🦋']{width:12.5%}.on-cake.little-foal{width:19%}.on-cake.candle{width:10%}.on-cake .wax{overflow:visible}
+.on-cake.topping-item{width:10.5%}.on-cake:is([data-what='🫐'],[data-what='raisin'],[data-what='cranberry']){width:9.5%}.on-cake:is([data-what='pear'],[data-what='bow'],[data-what='crystal']){width:12.5%}.on-cake.little-foal{width:19%}.on-cake.candle{width:10%}.on-cake .wax{overflow:visible}
 .on-cake.topping-item>span{animation:wiggle 1.8s ease-in-out infinite alternate;filter:drop-shadow(0 2px 3px #4a1f3a59)}.on-cake:nth-child(2n)>span{animation-delay:-.7s}.on-cake:nth-child(3n)>span{animation-delay:-1.2s}
 .on-cake.little-foal>span{animation:tiny-hop 1.6s ease-in-out infinite}@keyframes tiny-hop{0%,60%,100%{transform:none}80%{transform:translateY(-9%) rotate(-2deg)}}
 .on-cake>.hopping,.on-cake.topping-item>.hopping{animation:big-hop .9s var(--ease) both}@keyframes big-hop{35%{transform:translateY(-90%) rotate(180deg)}70%{transform:translateY(0) rotate(360deg) scale(1.12,.86)}100%{transform:rotate(360deg)}}
 @keyframes land{0%{transform:translateY(-70%) scale(1.5);opacity:0}}
 .editing .on-cake{pointer-events:auto;cursor:grab}.on-cake.held{transition:none;animation:none;cursor:grabbing;filter:drop-shadow(0 12px 10px #4a1f3a80)}.on-cake.held>span{scale:1.25}
 .finale-candles .candle.lit{pointer-events:auto;cursor:pointer}
-.shelf{align-self:center;display:grid;grid-template-columns:1fr 1fr;gap:1.4vh;width:min(24vw,30cqh + 6vw)}.shelf>*{touch-action:none}
+.shelf{align-self:center;display:grid;grid-template-columns:1fr 1fr;gap:1.4vh;width:min(24vw,30cqh + 6vw)}.shelf-left{grid-template-columns:repeat(3,1fr);width:min(27vw,38cqh + 6vw)}.shelf>*{touch-action:none}
 .source{position:relative;aspect-ratio:1;min-width:0;min-height:0;grid-template:minmax(0,1fr)/minmax(0,1fr);display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#fffaf0f5 45%,#fbe3dce0);border:1px solid #dcb487;box-shadow:0 7px 20px #4a1f3a59,inset 0 0 0 5px #fff8ef,inset 0 0 0 6px #ecc9ae;cursor:grab;transition:scale .2s var(--ease)}.source:hover{scale:1.06}.source:active{scale:.9}
 .source>*{pointer-events:none}.source .spirit{width:66%;height:66%}.source .foal{width:84%;margin-top:-10%}.source .wax{width:33%;height:auto;overflow:visible}
 .source small{position:absolute;bottom:-6%;max-width:125%;padding:0 .7em .1em;border-radius:99px;background:linear-gradient(170deg,#d97d97,#a8466a);color:#fff8ef;font:600 clamp(12px,1.9vh,20px)/1.4 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -46,11 +46,19 @@
 @keyframes flame{0%{transform:scale(.95,.92) rotate(-3deg)}100%{transform:scale(1.03,1.07) rotate(3deg)}}
 @keyframes smoke{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-26px)}}
 @keyframes unfold{0%{transform:perspective(900px) rotateX(-50deg) translateY(-30px);opacity:0}}
-@media(max-width:760px) and (orientation:portrait){.cake-table{flex-direction:column;align-items:center;justify-content:end;gap:1.6vh}.big-cake{height:auto;width:min(100cqw,86cqh)}.editing .big-cake{width:min(88cqw,58cqh);order:-1}.shelf{display:flex;flex-wrap:wrap;justify-content:center;width:100%;gap:8px;align-self:auto}.source{width:min(13.2vw,8.4vh)}.source small{font-size:11px}
+@media(orientation:portrait){.cake-table{--s:min(11.6vw,8vh);--w:min(100cqw,86cqh);flex-wrap:wrap;align-content:end;gap:9px 1.3vw}.cake-table.editing{--w:min(88cqw,(100cqh - 3*var(--s) - 44px)*1.075)}.big-cake{order:-1;height:auto;width:var(--w);margin-inline:calc((100cqw - var(--w))/2)}.shelf{display:contents}.source{width:var(--s)}}
+@media(orientation:portrait) and (max-height:700px){.finale-deco{grid-template-rows:minmax(0,1fr) auto}.finale-deco .name-art{display:none}}
+@media(orientation:portrait) and (min-width:761px){.home-actions .btn{margin:0 24vw}.finale-deco .shout b{font-size:44px}}
+@media(orientation:landscape){.editing .big-cake{height:min(98cqh,39cqw)}}
+@media(orientation:portrait){.source small{font-size:11px}
 .blessers{max-width:100%}.balloon{width:min(19vw,11vh)}.blesser b{font-size:14px;padding-inline:8px}.parade{gap:6px 10px;padding:8px 10px}.parade li{font-size:13px}.parade .avatar{width:38px}}
 @media(max-height:560px) and (orientation:landscape){
  .shelf{grid-template-columns:repeat(3,1fr);width:27vw;gap:6px}.source small{font-size:10px}.finale-deco .name-art small{display:none}
 
  .name-art,.finale-wishes .name-art,.finale-candles .name-art,.finale-song .name-art{font-size:34px}.finale-cake, .parade{padding:5px 14px;gap:2px 14px;flex-wrap:nowrap}.parade li{font-size:12px;line-height:1.1;text-align:center}.parade .avatar{width:34px}.lyrics{padding:6px 30px;font-size:16px;line-height:1.35}
- .letter{padding:14px 28px;gap:4px;font-size:15px;line-height:1.4}.blessers{gap:4px 14px}.balloon{width:54px}.blesser{gap:6px}.blesser b{font-size:12px}.group-photo{font-size:15px}.letter-wrap{gap:6px}
+ .letter{padding:10px 28px;gap:3px;font-size:clamp(13px,4.1vh,15px);line-height:1.35}.blessers{gap:4px 14px}.balloon{width:54px}.blesser{gap:6px}.blesser b{font-size:12px}.group-photo{font-size:15px}.letter-wrap{gap:6px}
 }
+@media(max-width:560px) and (orientation:portrait){.letter{padding:2.2vh 20px;gap:1vh;font-size:clamp(14px,2.35vh,19px);line-height:1.42}.letter-wrap{gap:1.2vh}.finale-letter{padding-bottom:1.4vh}.finale-letter .btn{min-height:44px}}
+@media(max-width:560px) and (orientation:portrait){.finale-wishes .shout b,.finale-candles .shout b{font-size:min(7.4vw,4.6vh)}.finale-wishes .blessers{gap:.8vh 2vw}.finale-wishes .balloon{width:min(16vw,8.4vh)}.finale-wishes .blesser b{font-size:12.5px}}
+@media(max-width:560px) and (max-height:700px) and (orientation:portrait){.finale-wishes .name-art{display:none}.finale-wishes{grid-template-rows:minmax(0,1fr) auto}}
+@media(max-height:560px) and (orientation:landscape){.finale-wishes .shout b,.finale-candles .shout b{font-size:24px;white-space:nowrap}.finale-wishes .shout small,.finale-candles .shout small{font-size:15px;white-space:nowrap}.finale-wishes .balloon{width:min(46px,11vh)}.finale-wishes .name-art{display:none}.finale-wishes{grid-template-rows:minmax(0,1fr) auto}}

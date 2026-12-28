@@ -117,7 +117,7 @@ button.chip{transition:transform .2s var(--ease)}button.chip:hover{transform:tra
 @keyframes drop{0%{transform:translateY(-26px);opacity:0;filter:blur(8px)}}
 @keyframes pop{0%{transform:translateY(16px);opacity:0}}
 @media(max-width:760px){.program-grid{grid-template-columns:1fr 1fr;gap:10px}.program-card{padding:10px 8px 12px;border-radius:16px}.program-card .thumb{width:62px;height:62px}.program-card b{font-size:17px;margin-top:2px}.program-card small{display:none}.program-card>i{width:28px;height:28px;font-size:16px;right:6px;top:6px}}
-@media(max-width:760px) and (orientation:portrait){
+@media(orientation:portrait){
  :root{--bar:108px}body{word-break:normal}:lang(zh) .logo{font-size:min(13.4vw,76px)}.bank{z-index:5}
  .home-actions{flex-wrap:wrap}.home-actions .btn{order:-1;margin:0 14vw;min-height:76px;font-size:36px}
  .logo{font-size:min(14.5vw,76px)}

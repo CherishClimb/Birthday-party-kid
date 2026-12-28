@@ -62,15 +62,16 @@ assert.equal(wheelTasks.length,12);for(const x of wheelTasks)assert.ok(x.text.ev
 {
  let all=[];for(let id=1;id<=4;id++)all=[...all,place(all,{id,what:'candle',x:0,y:0})];assert.equal(new Set(all.map(i=>i.x)).size,4);
  for(let id=5;id<=11;id++)all=[...all,place(all,{id,what:`foal:${id}`,x:0,y:0})];const foals=all.slice(4);for(const a of foals)for(const b of foals)assert.ok(a===b||Math.hypot(a.x-b.x,a.y-b.y)>26,'unicorns do not stand on each other');
+ for(let id=12;id<=20;id++)all=[...all,place(all,{id,what:'pear',x:0,y:0})];for(const p of all.slice(11))for(const u of foals)assert.ok(!(u.y>=p.y&&p.y>u.y-60&&Math.abs(u.x-p.x)<38),'no treat hides behind a unicorn');
  assert.deepEqual(all.map(i=>settle(i)),all,'every own place is on the cake');
- assert.equal(settle({id:1,what:'🍓',x:200,y:10}).y,90);assert.equal(settle({id:1,what:'🍓',x:60,y:100}).y,230);assert.equal(settle({id:1,what:'🍓',x:200,y:450}),null);assert.equal(settle({id:1,what:'🍓',x:-80,y:200}),null);
+ assert.equal(settle({id:1,what:'🍎',x:200,y:10}).y,90);assert.equal(settle({id:1,what:'🍎',x:60,y:100}).y,230);assert.equal(settle({id:1,what:'🍎',x:200,y:450}),null);assert.equal(settle({id:1,what:'🍎',x:-80,y:200}),null);
  assert.equal(withCandles([],4).length,4);assert.equal(withCandles(all,4),all);
- assert.deepEqual(restoreCake([{id:1,what:'<b>',x:1,y:1},{id:2,what:'🍓',x:NaN,y:1},null,{id:3,what:'candle',x:200,y:94},{id:3,what:'candle',x:210,y:94}]),[{id:3,what:'candle',x:200,y:94}]);
+ assert.deepEqual(restoreCake([{id:1,what:'<b>',x:1,y:1},{id:2,what:'🍎',x:NaN,y:1},null,{id:3,what:'candle',x:200,y:94},{id:3,what:'candle',x:210,y:94}]),[{id:3,what:'candle',x:200,y:94}]);
 }
 
 // Saving
 {
- const s={...openChallenge(startAdventure(['craft','wheel']),'wheel'),completed:['craft'],sparkles:17,participation:{a:['p1']},crownGems:['💎','⭐'],cake:[{id:1,what:'🍓',x:200,y:300},{id:2,what:'candle',x:170,y:94},{id:3,what:'foal:p1',x:118,y:158}]};
+ const s={...openChallenge(startAdventure(['craft','wheel']),'wheel'),completed:['craft'],sparkles:17,participation:{a:['p1']},crownGems:['💎','⭐'],cake:[{id:1,what:'🍎',x:200,y:300},{id:2,what:'candle',x:170,y:94},{id:3,what:'foal:p1',x:118,y:158},{id:4,what:'crystal',x:240,y:300}]};
  const r=restore(JSON.stringify(s));assert.equal(r.screen,'wheel');assert.equal(r.paused,true);assert.equal(r.runTo,1);
  for(const key of ['sparkles','participation','crownGems','cake','completed','playlist'])assert.deepEqual(r[key],s[key]);
  const herd={a:{look:3,mane:'rainbow',charm:'👑',size:2,shape:'fly'},b:{look:0,mane:'rose',charm:'',size:-1,shape:''}};

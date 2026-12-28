@@ -1,7 +1,7 @@
 import type {Bi} from './session.ts';
 /** Everything here can also be bought for the real cake. Something on the birthday cake: a picture, a 'candle' or 'foal:<child id>'. It stands on x/y; the painting measures 400 × 372. */
 export interface CakeItem{id:number;what:string;x:number;y:number;}
-export const TOPPINGS:readonly {icon:string;name:Bi}[]=[{icon:'🍎',name:['Apfelstück','小苹果块']},{icon:'🍓',name:['Erdbeere','草莓']},{icon:'🍬',name:['Einhorn-Streusel','独角兽碎糖']},{icon:'⭐',name:['Zuckerstern','糖星星']},{icon:'🦋',name:['Schmetterling','蝴蝶']}];
+export const TOPPINGS:readonly {icon:string;name:Bi}[]=[{icon:'🫐',name:['Blaubeeren','蓝莓']},{icon:'🍎',name:['Apfelstück','小苹果块']},{icon:'🍌',name:['Banane','香蕉']},{icon:'pear',name:['Birne','梨子']},{icon:'cranberry',name:['Getrocknete Cranberrys','蔓越莓干']},{icon:'raisin',name:['Rosinen','葡萄干']},{icon:'leaf',name:['Blättchen','小叶子']},{icon:'bow',name:['Schleifchen','小蝴蝶结']},{icon:'crystal',name:['Zuckerkristall','小水晶']}];
 /** The upper edge of the cake above each point: things let go in the air fall down to it. */
 const edge=(x:number)=>x>=140&&x<=260?90:x>=100&&x<=300?152:230;
 /** Where something comes to rest, or null when it was put back beside the cake. */
@@ -11,7 +11,8 @@ export function settle(i:CakeItem):CakeItem|null{
 }
 const CANDLES=[186,214,158,242,200,172,228,149,251,179] as const;
 const FOALS=[[158,240],[242,240],[118,158],[282,158],[76,240],[324,240],[200,326],[112,324],[288,324],[200,160]] as const;
-const SPOTS=[[112,300],[288,300],[200,310],[158,208],[242,208],[200,214],[74,290],[326,290],[156,318],[244,318],[176,134],[224,134],[128,204],[272,204]] as const;
+/** The first eleven stay clear of the little unicorns, so nothing lands behind one. */
+const SPOTS=[[176,134],[224,134],[200,210],[78,288],[322,288],[112,318],[288,318],[146,290],[254,290],[80,322],[320,322],[128,204],[272,204],[158,208],[242,208]] as const;
 /** A tapped thing finds a free place by itself. */
 export function place(all:readonly CakeItem[],i:CakeItem):CakeItem{
  const spots:readonly (readonly [number,number])[]=i.what==='candle'?CANDLES.map(x=>[x,94] as const):i.what.startsWith('foal:')?FOALS:SPOTS;

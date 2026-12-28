@@ -64,7 +64,7 @@
 @keyframes wiggle{0%{transform:rotate(-9deg)}100%{transform:rotate(9deg) translateY(-6%)}}
 @keyframes rays{to{transform:translateX(5vw) skewX(3deg)}}
 
-@media(max-width:760px) and (orientation:portrait){
+@media(orientation:portrait){
  .hero-home{--w:min(100vw,48vh);--x:calc(50vw - var(--w)*.52);--y:42vh}
  .hero-run{--w:min(68vw,36vh);--x:-3vw;--y:17vh}
  .hero-fly{--w:min(80vw,44vh);--x:-8vw;--y:44vh}
